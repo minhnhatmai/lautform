@@ -1,3 +1,18 @@
 name = "lautform"
 compatibility_date = "2026-11-01"
 pages_build_output_dir = "dist/lautform/browser"
+
+# Optional hybrid Cloudflare bindings for pronunciation verification & community words.
+# Configure these either in Cloudflare Dashboard (Pages -> Settings -> Bindings / Variables)
+# or uncomment below after creating your D1 database:
+#
+# [ai]
+# binding = "AI"
+#
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "lautform-community"
+# database_id = "<YOUR_D1_DATABASE_ID>"
+#
+# Secret required for Admin Moderation panel in Community Modal:
+#   npx wrangler pages secret put ADMIN_TOKEN --project-name=lautform

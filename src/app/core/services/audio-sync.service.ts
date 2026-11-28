@@ -337,9 +337,12 @@ export class AudioSyncService {
     }
 
     const useIsolated = this.focusOnPhoneme() || isolatedOnly;
-    const audioSrc = useIsolated
-      ? phoneme.phonemeAudioPath
-      : word?.audioPath || phoneme.phonemeAudioPath;
+    const audioSrc = useIsolated ? phoneme.phonemeAudioPath : word?.audioPath || '';
+
+    if (!audioSrc) {
+      this.playFallbackAudio(phoneme, word, isolatedOnly);
+      return;
+    }
 
     const rate = this.isSlowMotion() ? 0.5 : 1.0;
 

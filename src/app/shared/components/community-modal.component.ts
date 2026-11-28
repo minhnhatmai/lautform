@@ -1,11 +1,16 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { PhonemeDataService } from '../../core/services/phoneme-data.service';
+import { CommunityWordsService } from '../../core/services/community-words.service';
+import { CommunityWordRecord } from '../../core/models/phoneme.model';
+
+const ADMIN_TOKEN_SESSION_KEY = 'lautform_admin_token';
 
 @Component({
   selector: 'app-community-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     @if (phonemeService.isCommunityModalOpen()) {
       <div
@@ -107,6 +112,148 @@ import { PhonemeDataService } from '../../core/services/phoneme-data.service';
             </div>
           </div>
 
+          <!-- 4. Token-Protected Admin Moderation Panel -->
+          <div class="rounded-xl border dark:border-slate-800 border-slate-200 overflow-hidden">
+            <button
+              type="button"
+              (click)="toggleAdminSection()"
+              class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-bold dark:bg-slate-950/60 bg-slate-50 dark:text-slate-200 text-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+            >
+              <span>{{ phonemeService.ui().admin.sectionTitle }}</span>
+              <span class="text-slate-400">{{ isAdminExpanded() ? '▲' : '▼' }}</span>
+            </button>
+
+            @if (isAdminExpanded()) {
+              <div class="p-4 border-t dark:border-slate-800 border-slate-200 space-y-3">
+                @if (!isAdminUnlocked()) {
+                  <form (ngSubmit)="unlockAdmin()" class="flex flex-wrap items-center gap-2">
+                    <input
+                      id="admin-token-input"
+                      name="adminToken"
+                      type="password"
+                      [(ngModel)]="adminTokenInput"
+                      [placeholder]="phonemeService.ui().admin.tokenPlaceholder"
+                      [attr.aria-label]="phonemeService.ui().admin.tokenPlaceholder"
+                      class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg text-xs dark:bg-slate-950 bg-white border dark:border-slate-700 border-slate-300 dark:text-slate-100 text-slate-900 focus:outline-none focus:border-rose-500"
+                    />
+                    <button
+                      type="submit"
+                      [disabled]="isAdminLoading()"
+                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white disabled:opacity-50"
+                    >
+                      {{ phonemeService.ui().admin.unlockBtn }}
+                    </button>
+                  </form>
+                } @else {
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="inline-flex items-center p-0.5 rounded-lg dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-200">
+                      <button
+                        type="button"
+                        (click)="loadAdminQueue('pending')"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors"
+                        [ngClass]="
+                          adminTab() === 'pending'
+                            ? 'bg-rose-600 text-white'
+                            : 'dark:text-slate-400 text-slate-600'
+                        "
+                      >
+                        {{ phonemeService.ui().admin.pendingTab }}
+                      </button>
+                      <button
+                        type="button"
+                        (click)="loadAdminQueue('approved')"
+                        class="px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors"
+                        [ngClass]="
+                          adminTab() === 'approved'
+                            ? 'bg-rose-600 text-white'
+                            : 'dark:text-slate-400 text-slate-600'
+                        "
+                      >
+                        {{ phonemeService.ui().admin.approvedTab }}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      (click)="lockAdmin()"
+                      class="px-2.5 py-1 rounded-lg text-[11px] font-medium dark:bg-slate-800 bg-slate-100 dark:text-slate-300 text-slate-700 border dark:border-slate-700 border-slate-200"
+                    >
+                      {{ phonemeService.ui().admin.logoutBtn }}
+                    </button>
+                  </div>
+
+                  @if (adminWords().length === 0) {
+                    <p class="text-xs dark:text-slate-400 text-slate-500 py-2">
+                      {{ phonemeService.ui().admin.emptyPending }}
+                    </p>
+                  } @else {
+                    <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                      @for (item of adminWords(); track item.id) {
+                        <div
+                          class="p-2.5 rounded-xl dark:bg-slate-950/70 bg-slate-50 border dark:border-slate-800 border-slate-200 flex flex-wrap items-center justify-between gap-2"
+                        >
+                          <div class="min-w-0">
+                            <div class="flex items-center gap-2 text-xs">
+                              <span class="font-mono font-bold text-rose-600 dark:text-rose-400">
+                                {{ item.phonemeId }}
+                              </span>
+                              <span class="font-bold dark:text-white text-slate-900">
+                                {{ item.word }}
+                              </span>
+                              @if (item.ipa) {
+                                <span class="font-mono text-[11px] dark:text-slate-400 text-slate-500">
+                                  {{ item.ipa }}
+                                </span>
+                              }
+                            </div>
+                            <div class="text-[11px] dark:text-slate-400 text-slate-600">
+                              {{ item.meaningVi || item.meaningDe || item.meaningEn }} •
+                              {{ item.contributorName }}
+                            </div>
+                          </div>
+
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            @if (item.status !== 'approved') {
+                              <button
+                                type="button"
+                                (click)="onModerateWord(item.id, 'approved')"
+                                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white"
+                              >
+                                {{ phonemeService.ui().admin.approveBtn }}
+                              </button>
+                            }
+                            @if (item.status === 'pending') {
+                              <button
+                                type="button"
+                                (click)="onModerateWord(item.id, 'rejected')"
+                                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white"
+                              >
+                                {{ phonemeService.ui().admin.rejectBtn }}
+                              </button>
+                            }
+                            <button
+                              type="button"
+                              (click)="onDeleteAdminWord(item.id)"
+                              class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-500 text-white"
+                            >
+                              {{ phonemeService.ui().admin.deleteBtn }}
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+
+                @if (adminNotice(); as note) {
+                  <p class="text-[11px] text-amber-700 dark:text-amber-300 leading-snug">
+                    {{ note }}
+                  </p>
+                }
+              </div>
+            }
+          </div>
+
           <!-- Footer Actions -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t dark:border-slate-800 border-slate-200">
             <div class="flex flex-wrap items-center gap-2">
@@ -170,7 +317,109 @@ import { PhonemeDataService } from '../../core/services/phoneme-data.service';
 })
 export class CommunityModalComponent {
   readonly phonemeService = inject(PhonemeDataService);
+  private readonly communityWords = inject(CommunityWordsService);
   readonly copied = signal<boolean>(false);
+
+  readonly isAdminExpanded = signal<boolean>(false);
+  readonly isAdminUnlocked = signal<boolean>(false);
+  readonly isAdminLoading = signal<boolean>(false);
+  readonly adminTab = signal<'pending' | 'approved'>('pending');
+  readonly adminWords = signal<CommunityWordRecord[]>([]);
+  readonly adminNotice = signal<string | null>(null);
+  adminTokenInput = '';
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = window.sessionStorage.getItem(ADMIN_TOKEN_SESSION_KEY);
+        if (saved) {
+          this.adminTokenInput = saved;
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+  }
+
+  toggleAdminSection(): void {
+    const next = !this.isAdminExpanded();
+    this.isAdminExpanded.set(next);
+    this.adminNotice.set(null);
+    if (next && this.adminTokenInput && !this.isAdminUnlocked()) {
+      void this.unlockAdmin();
+    }
+  }
+
+  async unlockAdmin(): Promise<void> {
+    const token = this.adminTokenInput.trim();
+    if (!token) return;
+    await this.loadAdminQueue('pending', token);
+  }
+
+  async loadAdminQueue(
+    status: 'pending' | 'approved',
+    tokenOverride?: string
+  ): Promise<void> {
+    const token = (tokenOverride ?? this.adminTokenInput).trim();
+    if (!token) return;
+
+    this.isAdminLoading.set(true);
+    this.adminNotice.set(null);
+    this.adminTab.set(status);
+
+    try {
+      const res = await this.communityWords.fetchAdminWords(token, status);
+      if (res.ok) {
+        this.isAdminUnlocked.set(true);
+        this.adminWords.set(res.words);
+        if (typeof window !== 'undefined') {
+          try {
+            window.sessionStorage.setItem(ADMIN_TOKEN_SESSION_KEY, token);
+          } catch {
+            // Ignore sessionStorage errors
+          }
+        }
+      } else if (res.statusCode === 401) {
+        this.isAdminUnlocked.set(false);
+        this.adminNotice.set(this.phonemeService.ui().admin.unauthorizedError);
+      } else {
+        this.isAdminUnlocked.set(false);
+        this.adminNotice.set(this.phonemeService.ui().admin.notConfiguredNotice);
+      }
+    } finally {
+      this.isAdminLoading.set(false);
+    }
+  }
+
+  lockAdmin(): void {
+    this.isAdminUnlocked.set(false);
+    this.adminWords.set([]);
+    this.adminTokenInput = '';
+    this.adminNotice.set(null);
+    if (typeof window !== 'undefined') {
+      try {
+        window.sessionStorage.removeItem(ADMIN_TOKEN_SESSION_KEY);
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+  }
+
+  async onModerateWord(id: string, status: 'approved' | 'rejected'): Promise<void> {
+    const token = this.adminTokenInput.trim();
+    const ok = await this.communityWords.moderateWord(token, id, status);
+    if (ok) {
+      await this.loadAdminQueue(this.adminTab());
+    }
+  }
+
+  async onDeleteAdminWord(id: string): Promise<void> {
+    const token = this.adminTokenInput.trim();
+    const ok = await this.communityWords.deleteAdminWord(token, id);
+    if (ok) {
+      await this.loadAdminQueue(this.adminTab());
+    }
+  }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {

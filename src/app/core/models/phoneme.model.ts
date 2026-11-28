@@ -49,6 +49,54 @@ export interface ExampleWord {
   timeRange: [number, number];
   /** Phần chữ cái được nhấn mạnh trong từ (ví dụ: 'ü', 'ch') */
   highlightedGrapheme?: string;
+  /** ID bản ghi cộng đồng/cá nhân (nếu là từ do người dùng thêm) */
+  id?: string;
+  /** Nguồn từ vựng */
+  source?: 'builtin' | 'community' | 'personal';
+  /** Trạng thái kiểm duyệt D1 */
+  moderationStatus?: 'approved' | 'pending' | 'local';
+  /** Tên người đóng góp */
+  contributorName?: string;
+}
+
+export interface CommunityWordRecord {
+  id: string;
+  phonemeId: string;
+  word: string;
+  ipa: string;
+  meaningVi: string;
+  meaningDe: string;
+  meaningEn: string;
+  highlightedGrapheme: string;
+  contributorName: string;
+  status: 'approved' | 'pending' | 'rejected' | 'local';
+  createdAt: string;
+}
+
+export type PronunciationCheckMode = 'word' | 'phoneme';
+
+export interface PronunciationMetricResult {
+  key: 'voicing' | 'spectrum' | 'wordMatch';
+  label: string;
+  score: number;
+  detail: string;
+}
+
+export interface PronunciationFeedbackResult {
+  mode: PronunciationCheckMode;
+  targetWord: string;
+  phonemeSymbol: string;
+  overallScore: number;
+  metrics: PronunciationMetricResult[];
+  tips: string[];
+  waveformBars: number[];
+  engine: 'hybrid' | 'dsp';
+  transcript?: string;
+  umlautMismatch?: boolean;
+  durationSec: number;
+  detectedF0?: number;
+  detectedF1?: number;
+  detectedF2?: number;
 }
 
 export interface VietnameseMistake {

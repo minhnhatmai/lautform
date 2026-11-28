@@ -167,6 +167,67 @@ export interface UiTranslationDictionary {
     prevSoundTitle: string;
     nextSoundTitle: string;
   };
+  practice: {
+    title: string;
+    subtitle: string;
+    modeWord: string;
+    modePhoneme: string;
+    recordBtn: string;
+    stopBtn: string;
+    uploadBtn: string;
+    analyzingText: string;
+    playMineBtn: string;
+    playNativeBtn: string;
+    retryBtn: string;
+    scoreLabel: string;
+    excellentBadge: string;
+    goodBadge: string;
+    practiceBadge: string;
+    metricVoicing: string;
+    metricSpectrum: string;
+    metricWordMatch: string;
+    dspModeBadge: string;
+    whisperModeBadge: string;
+    tipsTitle: string;
+    micErrorText: string;
+    quietAudioTip: string;
+    shortcutBtn: string;
+  };
+  addWord: {
+    addBtn: string;
+    formTitle: string;
+    wordLabel: string;
+    wordPlaceholder: string;
+    ipaLabel: string;
+    ipaPlaceholder: string;
+    meaningLabel: string;
+    meaningPlaceholder: string;
+    graphemeLabel: string;
+    contributorLabel: string;
+    submitBtn: string;
+    cancelBtn: string;
+    pendingBadge: string;
+    communityBadge: string;
+    yoursBadge: string;
+    deleteTitle: string;
+    addedLocalNotice: string;
+    addedCloudNotice: string;
+    validationError: string;
+  };
+  admin: {
+    sectionTitle: string;
+    tokenPlaceholder: string;
+    unlockBtn: string;
+    logoutBtn: string;
+    pendingTab: string;
+    approvedTab: string;
+    approveBtn: string;
+    rejectBtn: string;
+    deleteBtn: string;
+    emptyPending: string;
+    notConfiguredNotice: string;
+    unauthorizedError: string;
+  };
 }
 
 export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionary> = {
@@ -373,6 +434,67 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       changeSoundBtn: 'Đổi âm',
       prevSoundTitle: 'Âm trước',
       nextSoundTitle: 'Âm tiếp theo'
+    },
+    practice: {
+      title: 'Kiểm tra & Sửa phát âm của bạn',
+      subtitle: 'Ghi âm hoặc tải file lên để đối chiếu thanh quản, khẩu hình & nhận dạng tiếng Đức',
+      modeWord: 'Đọc từ mẫu',
+      modePhoneme: 'Âm đơn IPA',
+      recordBtn: 'Ghi âm',
+      stopBtn: 'Dừng ghi',
+      uploadBtn: 'Tải file lên',
+      analyzingText: 'Đang phân tích âm học & đối chiếu IPA...',
+      playMineBtn: 'Nghe giọng bạn',
+      playNativeBtn: 'Nghe giọng chuẩn',
+      retryBtn: 'Thử lại',
+      scoreLabel: 'Điểm khớp IPA',
+      excellentBadge: 'Rất chuẩn!',
+      goodBadge: 'Khá tốt',
+      practiceBadge: 'Cần chỉnh khẩu hình',
+      metricVoicing: 'Dây thanh & Cao độ (F0)',
+      metricSpectrum: 'Khẩu hình & Phổ tần (F1/F2)',
+      metricWordMatch: 'Khớp từ tiếng Đức (AI)',
+      dspModeBadge: 'Phân tích âm học DSP trên trình duyệt',
+      whisperModeBadge: 'AI Whisper + Phân tích âm học DSP',
+      tipsTitle: 'Gợi ý chỉnh khẩu hình cho bạn',
+      micErrorText: 'Không truy cập được micro hoặc chưa cấp quyền. Bạn vẫn có thể tải file .mp3/.wav/.ogg lên.',
+      quietAudioTip: 'Âm lượng thu hơi nhỏ hoặc quá ngắn — hãy đưa micro lại gần và đọc rõ âm này trong 0.5–2 giây.',
+      shortcutBtn: '🎤 Kiểm tra'
+    },
+    addWord: {
+      addBtn: '+ Thêm từ',
+      formTitle: 'Đóng góp từ ví dụ mới',
+      wordLabel: 'Từ tiếng Đức *',
+      wordPlaceholder: 'VD: Küche',
+      ipaLabel: 'Phiên âm IPA (tuỳ chọn)',
+      ipaPlaceholder: 'VD: [ˈkʏçə]',
+      meaningLabel: 'Nghĩa tiếng Việt *',
+      meaningPlaceholder: 'VD: nhà bếp',
+      graphemeLabel: 'Chữ cái nhấn mạnh',
+      contributorLabel: 'Tên của bạn',
+      submitBtn: 'Lưu & Đóng góp',
+      cancelBtn: 'Huỷ',
+      pendingBadge: 'Chờ duyệt',
+      communityBadge: 'Cộng đồng',
+      yoursBadge: 'Của bạn',
+      deleteTitle: 'Xoá từ bạn vừa thêm',
+      addedLocalNotice: 'Đã lưu từ mới trên máy bạn! Bấm vào từ để nghe phát âm tiếng Đức ngay.',
+      addedCloudNotice: 'Đã hiển thị ngay cho bạn và gửi vào hàng chờ duyệt cộng đồng!',
+      validationError: 'Vui lòng nhập từ tiếng Đức (tối đa 40 ký tự) và nghĩa.'
+    },
+    admin: {
+      sectionTitle: 'Duyệt từ cộng đồng (Admin)',
+      tokenPlaceholder: 'Nhập ADMIN_TOKEN để mở khoá duyệt bài',
+      unlockBtn: 'Mở khoá',
+      logoutBtn: 'Khoá lại',
+      pendingTab: 'Chờ duyệt',
+      approvedTab: 'Đã duyệt',
+      approveBtn: 'Duyệt',
+      rejectBtn: 'Từ chối',
+      deleteBtn: 'Xoá',
+      emptyPending: 'Chưa có từ mới nào đang chờ duyệt.',
+      notConfiguredNotice: 'Backend D1/ADMIN_TOKEN chưa được gắn trên Cloudflare Pages. Từ thêm mới hiện lưu cục bộ.',
+      unauthorizedError: 'ADMIN_TOKEN không đúng.'
     }
   },
 
@@ -577,6 +699,67 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       changeSoundBtn: 'Laut',
       prevSoundTitle: 'Vorheriger Laut',
       nextSoundTitle: 'Nächster Laut'
+    },
+    practice: {
+      title: 'Aussprache prüfen & korrigieren',
+      subtitle: 'Stimme aufnehmen oder Audiodatei hochladen für Akustik- & KI-Feedback',
+      modeWord: 'Beispielwort',
+      modePhoneme: 'Einzellaut',
+      recordBtn: 'Aufnehmen',
+      stopBtn: 'Stopp',
+      uploadBtn: 'Audio hochladen',
+      analyzingText: 'Akustik & IPA-Abgleich werden analysiert...',
+      playMineBtn: 'Eigene Aufnahme',
+      playNativeBtn: 'Referenz hören',
+      retryBtn: 'Neu versuchen',
+      scoreLabel: 'IPA-Treffer',
+      excellentBadge: 'Sehr präzise!',
+      goodBadge: 'Gut verständlich',
+      practiceBadge: 'Weiter üben',
+      metricVoicing: 'Stimmhaftigkeit & F0',
+      metricSpectrum: 'Artikulation & Formanten',
+      metricWordMatch: 'Worterkennung (KI)',
+      dspModeBadge: 'Lokale Browser-Akustikanalyse (DSP)',
+      whisperModeBadge: 'Whisper KI + Akustikanalyse (DSP)',
+      tipsTitle: 'Konkrete Korrekturtipps',
+      micErrorText: 'Mikrofonzugriff blockiert oder nicht verfügbar. Du kannst stattdessen eine .mp3/.wav/.ogg-Datei hochladen.',
+      quietAudioTip: 'Die Aufnahme war zu leise oder zu kurz — bitte etwas lauter und deutlicher (0,5–2 s) sprechen.',
+      shortcutBtn: '🎤 Prüfen'
+    },
+    addWord: {
+      addBtn: '+ Wort',
+      formTitle: 'Neues Beispielwort hinzufügen',
+      wordLabel: 'Deutsches Wort *',
+      wordPlaceholder: 'z. B. Küche',
+      ipaLabel: 'IPA (optional)',
+      ipaPlaceholder: 'z. B. [ˈkʏçə]',
+      meaningLabel: 'Bedeutung / Hinweis *',
+      meaningPlaceholder: 'z. B. Raum zum Kochen',
+      graphemeLabel: 'Markierte Buchstaben',
+      contributorLabel: 'Dein Name',
+      submitBtn: 'Speichern',
+      cancelBtn: 'Abbrechen',
+      pendingBadge: 'Ausstehend',
+      communityBadge: 'Community',
+      yoursBadge: 'Eigener',
+      deleteTitle: 'Eigenes Wort entfernen',
+      addedLocalNotice: 'Lokal gespeichert und sofort übbar!',
+      addedCloudNotice: 'Sofort für dich sichtbar & zur Community-Prüfung eingereicht!',
+      validationError: 'Bitte ein deutsches Wort (max. 40 Zeichen) und eine Bedeutung eingeben.'
+    },
+    admin: {
+      sectionTitle: 'Community-Moderation (Admin)',
+      tokenPlaceholder: 'ADMIN_TOKEN eingeben',
+      unlockBtn: 'Entsperren',
+      logoutBtn: 'Sperren',
+      pendingTab: 'Ausstehend',
+      approvedTab: 'Freigegeben',
+      approveBtn: 'Freigeben',
+      rejectBtn: 'Ablehnen',
+      deleteBtn: 'Löschen',
+      emptyPending: 'Keine ausstehenden Einreichungen.',
+      notConfiguredNotice: 'Cloudflare D1 oder ADMIN_TOKEN ist noch nicht gebunden — Wörter werden lokal gespeichert.',
+      unauthorizedError: 'Ungültiges ADMIN_TOKEN.'
     }
   },
 
@@ -784,6 +967,67 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       changeSoundBtn: 'Sounds',
       prevSoundTitle: 'Previous sound',
       nextSoundTitle: 'Next sound'
+    },
+    practice: {
+      title: 'Check & Correct Pronunciation',
+      subtitle: 'Record your voice or upload audio for vocal-tract DSP & German Whisper verification',
+      modeWord: 'Example Word',
+      modePhoneme: 'Isolated IPA',
+      recordBtn: 'Record',
+      stopBtn: 'Stop',
+      uploadBtn: 'Upload Audio',
+      analyzingText: 'Analyzing acoustics & verifying IPA...',
+      playMineBtn: 'Listen Mine',
+      playNativeBtn: 'Listen Native',
+      retryBtn: 'Try Again',
+      scoreLabel: 'IPA Match Score',
+      excellentBadge: 'Spot on!',
+      goodBadge: 'Good',
+      practiceBadge: 'Needs Adjustment',
+      metricVoicing: 'Vocal Folds & Pitch (F0)',
+      metricSpectrum: 'Articulation & Formants',
+      metricWordMatch: 'German Word Match (AI)',
+      dspModeBadge: 'In-browser Acoustic DSP Analysis',
+      whisperModeBadge: 'Whisper AI + Acoustic DSP',
+      tipsTitle: 'Articulation Correction Tips',
+      micErrorText: 'Microphone permission denied or unavailable. You can still upload an .mp3/.wav/.ogg file.',
+      quietAudioTip: 'Recording is too quiet or too short — speak clearly for 0.5–2 seconds closer to the mic.',
+      shortcutBtn: '🎤 Check'
+    },
+    addWord: {
+      addBtn: '+ Add Word',
+      formTitle: 'Contribute Example Vocabulary',
+      wordLabel: 'German Word *',
+      wordPlaceholder: 'e.g. Küche',
+      ipaLabel: 'IPA (optional)',
+      ipaPlaceholder: 'e.g. [ˈkʏçə]',
+      meaningLabel: 'Meaning *',
+      meaningPlaceholder: 'e.g. kitchen',
+      graphemeLabel: 'Highlight Letters',
+      contributorLabel: 'Your Name',
+      submitBtn: 'Save & Submit',
+      cancelBtn: 'Cancel',
+      pendingBadge: 'Pending',
+      communityBadge: 'Community',
+      yoursBadge: 'Yours',
+      deleteTitle: 'Remove your custom word',
+      addedLocalNotice: 'Saved in your browser! Click the word anytime to hear German pronunciation.',
+      addedCloudNotice: 'Visible immediately for you and submitted to the community moderation queue!',
+      validationError: 'Please enter a German word (1–40 chars) and its meaning.'
+    },
+    admin: {
+      sectionTitle: 'Community Moderation (Admin)',
+      tokenPlaceholder: 'Enter ADMIN_TOKEN to review submissions',
+      unlockBtn: 'Unlock',
+      logoutBtn: 'Lock',
+      pendingTab: 'Pending',
+      approvedTab: 'Approved',
+      approveBtn: 'Approve',
+      rejectBtn: 'Reject',
+      deleteBtn: 'Delete',
+      emptyPending: 'No pending community words in queue.',
+      notConfiguredNotice: 'Cloudflare D1 / ADMIN_TOKEN is not bound yet — custom words are saved locally.',
+      unauthorizedError: 'Invalid ADMIN_TOKEN.'
     }
   }
 };

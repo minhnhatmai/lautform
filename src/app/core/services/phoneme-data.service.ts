@@ -1,6 +1,7 @@
-import { Injectable, computed, effect, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import {
   AnatomyViewTab,
+  CommunityWordRecord,
   ExampleWord,
   GermanPhoneme,
   PhonemeCategory,
@@ -11,6 +12,7 @@ import {
   PHONEME_CONTENT_TRANSLATIONS,
   UI_TRANSLATIONS
 } from '../data/ui-translations.data';
+import { CommunityWordsService } from './community-words.service';
 
 export type ExplanationLanguage = 'vi' | 'de' | 'en';
 export type MobileNavTab = 'visualizer' | 'ipa' | 'guide';
@@ -42,6 +44,8 @@ const CONSONANT_SUBGROUP_ORDER: PhonemeSubGroup[] = [
   providedIn: 'root'
 })
 export class PhonemeDataService {
+  private readonly communityWords = inject(CommunityWordsService);
+
   /** Toàn bộ danh sách 45 âm vị tiếng Đức gốc */
   private readonly rawPhonemes = signal<GermanPhoneme[]>(GERMAN_PHONEMES_DATA);
 
@@ -51,32 +55,79 @@ export class PhonemeDataService {
   /** Từ điển chuỗi giao diện theo ngôn ngữ đang chọn */
   readonly ui = computed(() => UI_TRANSLATIONS[this.explanationLanguage()]);
 
-  /** Danh sách 45 âm vị đã được dịch theo ngôn ngữ hiện tại */
+  /** Danh sách 45 âm vị đã được dịch theo ngôn ngữ hiện tại + trộn từ vựng cộng đồng/cá nhân */
   readonly allPhonemes = computed<GermanPhoneme[]>(() => {
     const lang = this.explanationLanguage();
     const list = this.rawPhonemes();
-    if (lang === 'vi') {
-      return list;
-    }
-    const langMap = PHONEME_CONTENT_TRANSLATIONS[lang];
+    const personal = this.communityWords.personalWords();
+    const approved = this.communityWords.approvedWords();
+    const langMap = lang === 'vi' ? null : PHONEME_CONTENT_TRANSLATIONS[lang];
+
     return list.map((p) => {
       const tr = langMap?.[p.id];
-      if (!tr) return p;
-      return {
-        ...p,
-        subCategory: tr.subCategory,
-        graphemes: tr.graphemes,
-        comparisonNote: tr.comparisonNote,
-        exampleWords: p.exampleWords.map((w) => ({
-          ...w,
-          meaning: tr.wordMeanings[w.word] ?? w.meaning
-        })),
-        articulationSteps: tr.articulationSteps,
-        vietnameseMistakes: tr.mistakes,
-        organRoles: tr.organRoles
-      };
+      const base: GermanPhoneme = tr
+        ? {
+            ...p,
+            subCategory: tr.subCategory,
+            graphemes: tr.graphemes,
+            comparisonNote: tr.comparisonNote,
+            exampleWords: p.exampleWords.map((w) => ({
+              ...w,
+              meaning: tr.wordMeanings[w.word] ?? w.meaning
+            })),
+            articulationSteps: tr.articulationSteps,
+            vietnameseMistakes: tr.mistakes,
+            organRoles: tr.organRoles
+          }
+        : p;
+
+      const customRecords = [
+        ...personal.filter((cw) => cw.phonemeId === p.id),
+        ...approved.filter((cw) => cw.phonemeId === p.id)
+      ];
+      if (customRecords.length === 0) {
+        return base;
+      }
+
+      const seenWords = new Set(base.exampleWords.map((w) => w.word.toLowerCase()));
+      const mergedCustom: ExampleWord[] = [];
+      for (const cw of customRecords) {
+        const key = cw.word.toLowerCase();
+        if (seenWords.has(key)) continue;
+        seenWords.add(key);
+        mergedCustom.push(this.mapCommunityWordToExample(cw, lang));
+      }
+
+      return mergedCustom.length > 0
+        ? { ...base, exampleWords: [...base.exampleWords, ...mergedCustom] }
+        : base;
     });
   });
+
+  private mapCommunityWordToExample(
+    cw: CommunityWordRecord,
+    lang: ExplanationLanguage
+  ): ExampleWord {
+    const meaning =
+      lang === 'vi'
+        ? cw.meaningVi || cw.meaningEn || cw.meaningDe
+        : lang === 'de'
+          ? cw.meaningDe || cw.meaningEn || cw.meaningVi
+          : cw.meaningEn || cw.meaningVi || cw.meaningDe;
+    const isApproved = cw.status === 'approved';
+    return {
+      id: cw.id,
+      word: cw.word,
+      ipa: cw.ipa || '—',
+      meaning,
+      audioPath: '',
+      timeRange: [0.1, 0.7],
+      highlightedGrapheme: cw.highlightedGrapheme || undefined,
+      source: isApproved ? 'community' : 'personal',
+      moderationStatus: cw.status === 'rejected' ? 'local' : cw.status,
+      contributorName: cw.contributorName
+    };
+  }
 
   /** Bộ lọc nhóm chính ở cột trái: 'all' | 'vowel' | 'diphthong' | 'consonant' */
   readonly activeCategoryFilter = signal<'all' | PhonemeCategory>('all');
@@ -147,6 +198,9 @@ export class PhonemeDataService {
 
   /** Trạng thái mở hộp thoại Cộng đồng & Bản quyền */
   readonly isCommunityModalOpen = signal<boolean>(false);
+
+  /** Trạng thái mở thẻ Kiểm tra phát âm trong Phoneme Guide */
+  readonly isPracticePanelOpen = signal<boolean>(false);
 
   /** Tổng số âm theo từng nhóm (cố định cho badge trên filter tabs) */
   readonly totalCounts = computed(() => {
@@ -313,6 +367,17 @@ export class PhonemeDataService {
 
   toggleCommunityModal(open?: boolean): void {
     this.isCommunityModalOpen.update((v) => (open !== undefined ? open : !v));
+  }
+
+  openPracticePanel(): void {
+    this.isPracticePanelOpen.set(true);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      this.activeMobileTab.set('guide');
+    }
+  }
+
+  togglePracticePanel(open?: boolean): void {
+    this.isPracticePanelOpen.update((v) => (open !== undefined ? open : !v));
   }
 
   getShareableUrl(): string {

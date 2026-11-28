@@ -221,6 +221,15 @@ import { PhonemeDataService } from '../../core/services/phoneme-data.service';
             </svg>
             <span>{{ phonemeService.ui().timeline.loop }}</span>
           </button>
+
+          <!-- Kiểm tra phát âm -->
+          <button
+            type="button"
+            (click)="phonemeService.openPracticePanel()"
+            class="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-semibold border transition-all bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/25"
+          >
+            <span>{{ phonemeService.ui().practice.shortcutBtn }}</span>
+          </button>
         </div>
       </div>
     </div>

@@ -1,13 +1,16 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { PhonemeDataService } from '../../core/services/phoneme-data.service';
 import { AudioSyncService } from '../../core/services/audio-sync.service';
+import { CommunityWordsService } from '../../core/services/community-words.service';
 import { ExampleWord } from '../../core/models/phoneme.model';
+import { PronunciationCheckComponent } from './pronunciation-check.component';
 
 @Component({
   selector: 'app-phoneme-guide',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, PronunciationCheckComponent],
   template: `
     <aside
       class="flex flex-col dark:bg-slate-900/75 bg-white p-4 space-y-5 select-none"
@@ -124,30 +127,180 @@ import { ExampleWord } from '../../core/models/phoneme.model';
         </div>
       </div>
 
+      <!-- 1b. Pronunciation Verification & Correction Studio -->
+      <app-pronunciation-check />
+
       <!-- 2. Example Words -->
       <section class="space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider dark:text-slate-200 text-slate-800 flex items-center gap-1.5">
-            <span class="w-1.5 h-3.5 rounded-full bg-rose-500"></span>
-            {{ phonemeService.ui().guide.exampleWordsTitle }}
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider dark:text-slate-200 text-slate-800 flex items-center gap-1.5 min-w-0">
+            <span class="w-1.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="truncate">{{ phonemeService.ui().guide.exampleWordsTitle }}</span>
           </h3>
+
+          <button
+            type="button"
+            (click)="toggleAddWordForm()"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors shrink-0"
+            [ngClass]="
+              isAddWordOpen()
+                ? 'bg-rose-600 text-white border-rose-600'
+                : 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30 hover:bg-rose-100 dark:hover:bg-rose-500/25'
+            "
+          >
+            {{ phonemeService.ui().addWord.addBtn }}
+          </button>
         </div>
 
+        @if (addWordNotice(); as notice) {
+          <div
+            class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-500/40 text-[11px] text-emerald-800 dark:text-emerald-200"
+          >
+            {{ notice }}
+          </div>
+        }
+
+        @if (isAddWordOpen()) {
+          <form
+            (ngSubmit)="onSubmitWord()"
+            class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-2.5"
+          >
+            <div class="text-xs font-bold text-slate-900 dark:text-white">
+              {{ phonemeService.ui().addWord.formTitle }} ({{ phonemeService.selectedPhoneme().symbol }})
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label
+                  for="add-word-input"
+                  class="block text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 mb-1"
+                >
+                  {{ phonemeService.ui().addWord.wordLabel }}
+                </label>
+                <input
+                  id="add-word-input"
+                  name="addWord"
+                  type="text"
+                  maxlength="40"
+                  [(ngModel)]="newWord"
+                  [placeholder]="phonemeService.ui().addWord.wordPlaceholder"
+                  class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="add-word-ipa"
+                  class="block text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 mb-1"
+                >
+                  {{ phonemeService.ui().addWord.ipaLabel }}
+                </label>
+                <input
+                  id="add-word-ipa"
+                  name="addWordIpa"
+                  type="text"
+                  maxlength="50"
+                  [(ngModel)]="newIpa"
+                  [placeholder]="phonemeService.ui().addWord.ipaPlaceholder"
+                  class="w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                for="add-word-meaning"
+                class="block text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 mb-1"
+              >
+                {{ phonemeService.ui().addWord.meaningLabel }}
+              </label>
+              <input
+                id="add-word-meaning"
+                name="addWordMeaning"
+                type="text"
+                maxlength="120"
+                [(ngModel)]="newMeaning"
+                [placeholder]="phonemeService.ui().addWord.meaningPlaceholder"
+                class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-rose-500"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label
+                  for="add-word-grapheme"
+                  class="block text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 mb-1"
+                >
+                  {{ phonemeService.ui().addWord.graphemeLabel }}
+                </label>
+                <input
+                  id="add-word-grapheme"
+                  name="addWordGrapheme"
+                  type="text"
+                  maxlength="10"
+                  [(ngModel)]="newGrapheme"
+                  class="w-full px-2.5 py-1.5 rounded-lg text-xs font-mono bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+
+              <div>
+                <label
+                  for="add-word-contributor"
+                  class="block text-[10.5px] font-semibold text-slate-600 dark:text-slate-400 mb-1"
+                >
+                  {{ phonemeService.ui().addWord.contributorLabel }}
+                </label>
+                <input
+                  id="add-word-contributor"
+                  name="addWordContributor"
+                  type="text"
+                  maxlength="30"
+                  [(ngModel)]="newContributor"
+                  class="w-full px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-rose-500"
+                />
+              </div>
+            </div>
+
+            @if (addWordError(); as formErr) {
+              <div class="text-[11px] text-rose-600 dark:text-rose-400 font-medium">
+                {{ formErr }}
+              </div>
+            }
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                (click)="isAddWordOpen.set(false)"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+              >
+                {{ phonemeService.ui().addWord.cancelBtn }}
+              </button>
+              <button
+                type="submit"
+                [disabled]="isSubmittingWord()"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white disabled:opacity-50"
+              >
+                {{ phonemeService.ui().addWord.submitBtn }}
+              </button>
+            </div>
+          </form>
+        }
+
         <div class="grid grid-cols-1 gap-2">
-          @for (word of phonemeService.selectedPhoneme().exampleWords; track word.word) {
+          @for (word of phonemeService.selectedPhoneme().exampleWords; track word.id ?? word.word) {
             <button
               type="button"
               (click)="onPlayWord(word)"
-              class="flex items-center justify-between p-3 rounded-xl border text-left transition-all group"
+              class="flex items-center justify-between gap-2 p-3 rounded-xl border text-left transition-all group"
               [ngClass]="
                 isWordSelected(word)
                   ? 'dark:bg-rose-500/15 bg-rose-50 border-rose-500/60 shadow-sm'
                   : 'dark:bg-slate-950/60 bg-slate-50 dark:border-slate-800/80 border-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
               "
             >
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-3 min-w-0">
                 <div
-                  class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center transition-colors shrink-0"
                   [ngClass]="
                     isWordSelected(word)
                       ? 'bg-rose-600 text-white'
@@ -159,27 +312,61 @@ import { ExampleWord } from '../../core/models/phoneme.model';
                   </svg>
                 </div>
 
-                <div>
-                  <div class="flex items-center gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
                     <span class="font-bold text-sm dark:text-white text-slate-900">
                       {{ word.word }}
                     </span>
                     <span class="font-mono text-xs text-rose-600 dark:text-rose-400 font-semibold">
                       {{ word.ipa }}
                     </span>
+                    @if (word.source === 'community') {
+                      <span
+                        class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-500/30"
+                      >
+                        {{ phonemeService.ui().addWord.communityBadge }}
+                      </span>
+                    } @else if (word.source === 'personal') {
+                      <span
+                        class="text-[9.5px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30"
+                      >
+                        {{
+                          word.moderationStatus === 'pending'
+                            ? phonemeService.ui().addWord.pendingBadge
+                            : phonemeService.ui().addWord.yoursBadge
+                        }}
+                      </span>
+                    }
                   </div>
-                  <div class="text-xs dark:text-slate-400 text-slate-600">
+                  <div class="text-xs dark:text-slate-400 text-slate-600 truncate">
                     {{ phonemeService.ui().guide.meaningPrefix }} {{ word.meaning }}
                   </div>
                 </div>
               </div>
 
-              <div class="text-right">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <span
                   class="font-mono text-[10px] px-2 py-0.5 rounded dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 dark:text-slate-400 text-slate-500"
                 >
-                  {{ word.timeRange[0] }}s – {{ word.timeRange[1] }}s
+                  {{
+                    word.audioPath
+                      ? word.timeRange[0] + 's – ' + word.timeRange[1] + 's'
+                      : 'TTS • de-DE'
+                  }}
                 </span>
+
+                @if (word.source === 'personal' && word.id) {
+                  <span
+                    role="button"
+                    tabindex="0"
+                    (click)="onDeletePersonalWord($event, word.id)"
+                    (keydown.enter)="onDeletePersonalWord($event, word.id)"
+                    [title]="phonemeService.ui().addWord.deleteTitle"
+                    class="w-6 h-6 rounded-md inline-flex items-center justify-center text-[11px] text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors"
+                  >
+                    ✕
+                  </span>
+                }
               </div>
             </button>
           }
@@ -264,8 +451,64 @@ import { ExampleWord } from '../../core/models/phoneme.model';
 export class PhonemeGuideComponent {
   readonly phonemeService = inject(PhonemeDataService);
   readonly audioService = inject(AudioSyncService);
+  readonly communityWords = inject(CommunityWordsService);
   readonly naturalHeight = input<boolean>(false);
   readonly shareCopied = signal<boolean>(false);
+
+  readonly isAddWordOpen = signal<boolean>(false);
+  readonly isSubmittingWord = signal<boolean>(false);
+  readonly addWordError = signal<string | null>(null);
+  readonly addWordNotice = signal<string | null>(null);
+
+  newWord = '';
+  newIpa = '';
+  newMeaning = '';
+  newGrapheme = '';
+  newContributor = '';
+
+  toggleAddWordForm(): void {
+    this.isAddWordOpen.update((v) => !v);
+    this.addWordError.set(null);
+  }
+
+  async onSubmitWord(): Promise<void> {
+    this.addWordError.set(null);
+    this.addWordNotice.set(null);
+    this.isSubmittingWord.set(true);
+    try {
+      const res = await this.communityWords.addWord({
+        phonemeId: this.phonemeService.selectedPhoneme().id,
+        word: this.newWord,
+        ipa: this.newIpa,
+        meaning: this.newMeaning,
+        lang: this.phonemeService.explanationLanguage(),
+        highlightedGrapheme: this.newGrapheme,
+        contributorName: this.newContributor
+      });
+      if (!res.ok) {
+        this.addWordError.set(this.phonemeService.ui().addWord.validationError);
+        return;
+      }
+      this.newWord = '';
+      this.newIpa = '';
+      this.newMeaning = '';
+      this.newGrapheme = '';
+      this.isAddWordOpen.set(false);
+      this.addWordNotice.set(
+        res.cloudSubmitted
+          ? this.phonemeService.ui().addWord.addedCloudNotice
+          : this.phonemeService.ui().addWord.addedLocalNotice
+      );
+      setTimeout(() => this.addWordNotice.set(null), 5000);
+    } finally {
+      this.isSubmittingWord.set(false);
+    }
+  }
+
+  onDeletePersonalWord(event: Event, id: string): void {
+    event.stopPropagation();
+    this.communityWords.removePersonalWord(id);
+  }
 
   isWordSelected(word: ExampleWord): boolean {
     return this.phonemeService.selectedExampleWord().word === word.word;
