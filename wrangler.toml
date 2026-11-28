@@ -12,7 +12,7 @@ binding = "AI"
 [[d1_databases]]
 binding = "DB"
 database_name = "lautform-community"
-database_id = "<YOUR_D1_DATABASE_ID>"
+database_id = "4cc4b7c8-3985-4b0f-b957-f2773af9c559"
 #
 # Secret required for Admin Moderation panel in Community Modal:
 #   npx wrangler pages secret put ADMIN_TOKEN --project-name=lautform
