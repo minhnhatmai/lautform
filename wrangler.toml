@@ -6,13 +6,13 @@ pages_build_output_dir = "dist/lautform/browser"
 # Configure these either in Cloudflare Dashboard (Pages -> Settings -> Bindings / Variables)
 # or uncomment below after creating your D1 database:
 #
-# [ai]
-# binding = "AI"
+[ai]
+binding = "AI"
 #
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "lautform-community"
-# database_id = "<YOUR_D1_DATABASE_ID>"
+[[d1_databases]]
+binding = "DB"
+database_name = "lautform-community"
+database_id = "<YOUR_D1_DATABASE_ID>"
 #
 # Secret required for Admin Moderation panel in Community Modal:
 #   npx wrangler pages secret put ADMIN_TOKEN --project-name=lautform
