@@ -14,12 +14,12 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
     return jsonResponse({ error: 'Invalid word or meaning parameter' }, 400);
   }
 
-  const sourceLang: SupportedLang =
-    fromParam === 'vi' || fromParam === 'de' || fromParam === 'en' ? fromParam : 'en';
+  const sourceLang: SupportedLang | 'auto' =
+    fromParam === 'vi' || fromParam === 'de' || fromParam === 'en' ? fromParam : 'auto';
 
   const edgeCache = (caches as unknown as { default?: Cache }).default;
   const cacheKey = new Request(
-    `https://lautform.pages.dev/api/translate?word=${encodeURIComponent(word.toLowerCase())}&meaning=${encodeURIComponent(meaning.toLowerCase())}&from=${sourceLang}`,
+    `https://lautform.pages.dev/api/translate?v=3&word=${encodeURIComponent(word.toLowerCase())}&meaning=${encodeURIComponent(meaning.toLowerCase())}&from=${sourceLang}`,
     { method: 'GET' }
   );
 
@@ -40,6 +40,8 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
     }
   }
 
+  const fromCache = Boolean(result);
+
   if (!result) {
     result = await translateWordMeanings({
       word,
@@ -47,20 +49,22 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
       sourceLang,
       ai: env.AI
     });
+  }
 
-    if (edgeCache) {
-      try {
-        const cacheResponse = new Response(JSON.stringify(result), {
-          status: 200,
-          headers: {
-            'content-type': 'application/json; charset=utf-8',
-            'cache-control': 'public, max-age=31536000, immutable'
-          }
-        });
-        context.waitUntil(edgeCache.put(cacheKey, cacheResponse));
-      } catch {
-        // Non-fatal if cache put fails
-      }
+  const isComplete = Boolean(result.meaningVi && result.meaningDe && result.meaningEn);
+
+  if (!fromCache && isComplete && edgeCache) {
+    try {
+      const cacheResponse = new Response(JSON.stringify(result), {
+        status: 200,
+        headers: {
+          'content-type': 'application/json; charset=utf-8',
+          'cache-control': 'public, max-age=31536000, immutable'
+        }
+      });
+      context.waitUntil(edgeCache.put(cacheKey, cacheResponse));
+    } catch {
+      // Non-fatal if cache put fails
     }
   }
 
@@ -73,9 +77,9 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
   ) {
     const backfill = env.DB.prepare(
       `UPDATE community_words
-       SET meaning_vi = COALESCE(NULLIF(meaning_vi, ''), ?),
-           meaning_de = COALESCE(NULLIF(meaning_de, ''), ?),
-           meaning_en = COALESCE(NULLIF(meaning_en, ''), ?)
+       SET meaning_vi = COALESCE(NULLIF(?, ''), meaning_vi),
+           meaning_de = COALESCE(NULLIF(?, ''), meaning_de),
+           meaning_en = COALESCE(NULLIF(?, ''), meaning_en)
        WHERE id = ?`
     )
       .bind(result.meaningVi, result.meaningDe, result.meaningEn, recordId)
@@ -93,7 +97,7 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
     status: 200,
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'public, max-age=31536000, immutable'
+      'cache-control': isComplete ? 'public, max-age=31536000, immutable' : 'no-store'
     }
   });
 }

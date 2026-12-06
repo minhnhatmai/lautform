@@ -414,16 +414,8 @@ import { PronunciationCheckComponent } from './pronunciation-check.component';
                 </div>
               </div>
 
-              <div class="flex items-center gap-1.5 shrink-0">
-                @if (word.audioPath.startsWith('/api/tts')) {
-                  <span
-                    class="font-mono text-[10px] px-2 py-0.5 rounded dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 dark:text-slate-400 text-slate-500"
-                  >
-                    Audio • de-DE
-                  </span>
-                }
-
-                @if (word.source === 'personal' && word.id) {
+              @if (word.source === 'personal' && word.id) {
+                <div class="flex items-center gap-1.5 shrink-0">
                   <span
                     role="button"
                     tabindex="0"
@@ -434,8 +426,8 @@ import { PronunciationCheckComponent } from './pronunciation-check.component';
                   >
                     ✕
                   </span>
-                }
-              </div>
+                </div>
+              }
             </button>
           }
         </div>

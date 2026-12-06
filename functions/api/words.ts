@@ -1,5 +1,5 @@
 import { PagesContext, jsonResponse } from './_types';
-import { SupportedLang, translateWordMeanings } from './_translate';
+import { translateWordMeanings } from './_translate';
 
 interface WordRow {
   id: string;
@@ -102,8 +102,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   }
 
   const id = crypto.randomUUID();
-  const sourceLang: SupportedLang =
-    lang === 'vi' || lang === 'de' || lang === 'en' ? lang : 'en';
+  const sourceLang = lang === 'vi' || lang === 'de' || lang === 'en' ? lang : 'auto';
 
   const { meaningVi, meaningDe, meaningEn } = await translateWordMeanings({
     word,

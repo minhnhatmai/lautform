@@ -10,6 +10,13 @@ export interface TranslatedMeanings {
 
 const ALL_LANGS: SupportedLang[] = ['vi', 'de', 'en'];
 const MAX_MEANING_LEN = 120;
+const VIET_DIACRITICS_REGEX =
+  /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+const GERMAN_UMLAUT_REGEX = /[äöüß]/i;
+
+export function hasVietnameseDiacritics(text: string): boolean {
+  return VIET_DIACRITICS_REGEX.test(text);
+}
 
 function sanitizeMeaning(value: unknown): string {
   if (typeof value !== 'string') {
@@ -20,11 +27,14 @@ function sanitizeMeaning(value: unknown): string {
 
 async function translateViaGoogleGtx(
   meaning: string,
-  sourceLang: SupportedLang,
+  sourceLang: SupportedLang | 'auto',
   targetLang: SupportedLang
-): Promise<string> {
-  if (!meaning || sourceLang === targetLang) {
-    return meaning;
+): Promise<{ text: string; detectedSource?: string }> {
+  if (!meaning) {
+    return { text: '' };
+  }
+  if (sourceLang !== 'auto' && sourceLang === targetLang) {
+    return { text: meaning, detectedSource: sourceLang };
   }
 
   const url =
@@ -41,17 +51,56 @@ async function translateViaGoogleGtx(
       }
     });
     if (!res.ok) {
-      return '';
+      return { text: '' };
     }
     const data = (await res.json()) as unknown;
     if (!Array.isArray(data) || !Array.isArray(data[0])) {
-      return '';
+      return { text: '' };
     }
     const joined = (data[0] as unknown[])
       .map((seg) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : ''))
       .join('')
       .trim();
-    return sanitizeMeaning(joined);
+    const detectedSource = typeof data[2] === 'string' ? data[2] : undefined;
+    return { text: sanitizeMeaning(joined), detectedSource };
+  } catch {
+    return { text: '' };
+  }
+}
+
+async function translateViaMyMemory(
+  meaning: string,
+  sourceLang: SupportedLang,
+  targetLang: SupportedLang
+): Promise<string> {
+  if (!meaning || sourceLang === targetLang) {
+    return sourceLang === targetLang ? meaning : '';
+  }
+  const url =
+    `https://api.mymemory.translated.net/get?q=${encodeURIComponent(meaning)}` +
+    `&langpair=${encodeURIComponent(`${sourceLang}|${targetLang}`)}` +
+    `&de=lautform@users.noreply.github.com`;
+
+  try {
+    const res = await fetch(url, {
+      headers: { 'user-agent': 'Lautform/1.0 (https://lautform.pages.dev)' }
+    });
+    if (!res.ok) {
+      return '';
+    }
+    const data = (await res.json()) as {
+      responseStatus?: number;
+      responseData?: { translatedText?: string };
+    };
+    let text = sanitizeMeaning(data?.responseData?.translatedText);
+    if (!text || /mymemory|invalid/i.test(text)) {
+      return '';
+    }
+    // Bỏ dấu chấm thừa do MyMemory thêm vào từ đơn
+    if (!meaning.endsWith('.') && text.endsWith('.') && !text.includes('...')) {
+      text = text.slice(0, -1).trim();
+    }
+    return text;
   } catch {
     return '';
   }
@@ -60,11 +109,11 @@ async function translateViaGoogleGtx(
 export async function translateWordMeanings(params: {
   word: string;
   meaning: string;
-  sourceLang: SupportedLang;
+  sourceLang?: SupportedLang | 'auto';
   existing?: Partial<TranslatedMeanings>;
   ai?: AiBindingLike;
 }): Promise<TranslatedMeanings> {
-  const { word, meaning, sourceLang, existing, ai } = params;
+  const { word, meaning, sourceLang = 'auto', existing, ai } = params;
   const cleanSourceMeaning = sanitizeMeaning(meaning);
 
   const result: TranslatedMeanings = {
@@ -73,21 +122,35 @@ export async function translateWordMeanings(params: {
     meaningEn: sanitizeMeaning(existing?.meaningEn)
   };
 
-  if (sourceLang === 'vi' && cleanSourceMeaning) result.meaningVi = cleanSourceMeaning;
-  if (sourceLang === 'de' && cleanSourceMeaning) result.meaningDe = cleanSourceMeaning;
-  if (sourceLang === 'en' && cleanSourceMeaning) result.meaningEn = cleanSourceMeaning;
-
   if (result.meaningVi && result.meaningDe && result.meaningEn) {
     return result;
   }
 
-  // Tier 1: Cloudflare Workers AI (nếu được gắn env.AI)
+  const isDefinitelyVi = hasVietnameseDiacritics(cleanSourceMeaning);
+  let detectedSource: SupportedLang | null = isDefinitelyVi
+    ? 'vi'
+    : GERMAN_UMLAUT_REGEX.test(cleanSourceMeaning)
+      ? 'de'
+      : sourceLang !== 'auto'
+        ? sourceLang
+        : null;
+
+  if (isDefinitelyVi && !result.meaningVi) {
+    result.meaningVi = cleanSourceMeaning;
+  }
+
+  // Tier 1a: Cloudflare Workers AI Llama 3.1 (tự nhận diện ngôn ngữ thực tế, không lệ thuộc UI)
   if (ai && cleanSourceMeaning) {
     try {
+      const hintLine = isDefinitelyVi
+        ? 'Detected source language: Vietnamese ("vi").'
+        : 'Auto-detect the true language of the input meaning (do not assume UI language).';
+
       const prompt = [
         `German word: "${word}"`,
-        `Known meaning (${sourceLang}): "${cleanSourceMeaning}"`,
-        `Provide concise dictionary meanings in Vietnamese ("vi"), English ("en"), and a short learner-friendly German explanation/synonym in German ("de", 2-6 words, do NOT just repeat "${word}").`,
+        `Input meaning text: "${cleanSourceMeaning}"`,
+        hintLine,
+        `Provide concise dictionary meanings in Vietnamese ("vi"), English ("en"), and a short German synonym/gloss ("de", 1-5 words).`,
         `Reply ONLY with valid JSON: {"vi":"...","en":"...","de":"..."}`
       ].join('\n');
 
@@ -95,11 +158,12 @@ export async function translateWordMeanings(params: {
         messages: [
           {
             role: 'system',
-            content: 'You are a concise multilingual German-Vietnamese-English lexicographer. Output strict JSON only.'
+            content:
+              'You are a concise German-Vietnamese-English dictionary. Output strict JSON only: {"vi":"...","en":"...","de":"..."}.'
           },
           { role: 'user', content: prompt }
         ],
-        max_tokens: 140,
+        max_tokens: 150,
         temperature: 0.1
       });
 
@@ -107,31 +171,93 @@ export async function translateWordMeanings(params: {
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]) as Record<string, unknown>;
-        if (!result.meaningVi) result.meaningVi = sanitizeMeaning(parsed['vi']);
-        if (!result.meaningEn) result.meaningEn = sanitizeMeaning(parsed['en']);
-        if (!result.meaningDe) result.meaningDe = sanitizeMeaning(parsed['de']);
+        const aiVi = sanitizeMeaning(parsed['vi']);
+        const aiEn = sanitizeMeaning(parsed['en']);
+        const aiDe = sanitizeMeaning(parsed['de']);
+
+        if (!result.meaningVi && aiVi) result.meaningVi = aiVi;
+        if (!result.meaningEn && aiEn && !hasVietnameseDiacritics(aiEn)) result.meaningEn = aiEn;
+        if (!result.meaningDe && aiDe && !hasVietnameseDiacritics(aiDe)) result.meaningDe = aiDe;
       }
     } catch {
-      // Fallback sạch sang GTX bên dưới
+      // Fallback sang M2M100 / GTX / MyMemory bên dưới
     }
   }
 
-  // Tier 2: Google Translate GTX cho bất kỳ ngôn ngữ nào vẫn còn trống
-  const missingLangs = ALL_LANGS.filter((lang) => {
-    if (lang === 'vi') return !result.meaningVi;
-    if (lang === 'de') return !result.meaningDe;
-    return !result.meaningEn;
-  });
+  // Tier 1b: Cloudflare Workers AI dedicated translator @cf/meta/m2m100-1.2b
+  const missingAfterLlm = ALL_LANGS.filter((lang) =>
+    lang === 'vi' ? !result.meaningVi : lang === 'de' ? !result.meaningDe : !result.meaningEn
+  );
+  if (ai && cleanSourceMeaning && missingAfterLlm.length > 0 && detectedSource) {
+    await Promise.all(
+      missingAfterLlm.map(async (targetLang) => {
+        if (targetLang === detectedSource) {
+          if (targetLang === 'vi' && !result.meaningVi) result.meaningVi = cleanSourceMeaning;
+          if (targetLang === 'de' && !result.meaningDe) result.meaningDe = cleanSourceMeaning;
+          if (targetLang === 'en' && !result.meaningEn) result.meaningEn = cleanSourceMeaning;
+          return;
+        }
+        try {
+          const m2mRes = await ai.run('@cf/meta/m2m100-1.2b', {
+            text: cleanSourceMeaning,
+            source_lang: detectedSource,
+            target_lang: targetLang
+          });
+          const translated = sanitizeMeaning(
+            m2mRes['translated_text'] ?? m2mRes['translation']
+          );
+          if (!translated) return;
+          if (targetLang === 'vi' && !result.meaningVi) result.meaningVi = translated;
+          if (targetLang === 'de' && !result.meaningDe) result.meaningDe = translated;
+          if (targetLang === 'en' && !result.meaningEn) result.meaningEn = translated;
+        } catch {
+          // Fallback tiếp sang GTX / MyMemory
+        }
+      })
+    );
+  }
 
-  if (missingLangs.length > 0 && cleanSourceMeaning) {
-    const translations = await Promise.all(
-      missingLangs.map(async (targetLang) => ({
+  // Tier 2: Google Translate GTX (auto-detect sl=vi|auto)
+  const missingBeforeGtx = ALL_LANGS.filter((lang) =>
+    lang === 'vi' ? !result.meaningVi : lang === 'de' ? !result.meaningDe : !result.meaningEn
+  );
+  if (missingBeforeGtx.length > 0 && cleanSourceMeaning) {
+    const gtxSource: SupportedLang | 'auto' = isDefinitelyVi ? 'vi' : 'auto';
+    const gtxResults = await Promise.all(
+      missingBeforeGtx.map(async (targetLang) => ({
         targetLang,
-        text: await translateViaGoogleGtx(cleanSourceMeaning, sourceLang, targetLang)
+        ...(await translateViaGoogleGtx(cleanSourceMeaning, gtxSource, targetLang))
       }))
     );
 
-    for (const item of translations) {
+    for (const item of gtxResults) {
+      if (
+        !detectedSource &&
+        (item.detectedSource === 'vi' || item.detectedSource === 'de' || item.detectedSource === 'en')
+      ) {
+        detectedSource = item.detectedSource;
+      }
+      if (!item.text) continue;
+      if (item.targetLang === 'vi' && !result.meaningVi) result.meaningVi = item.text;
+      if (item.targetLang === 'de' && !result.meaningDe) result.meaningDe = item.text;
+      if (item.targetLang === 'en' && !result.meaningEn) result.meaningEn = item.text;
+    }
+  }
+
+  // Tier 3: MyMemory API dự phòng khi Cloudflare Edge IP bị GTX giới hạn tốc độ
+  const missingAfterGtx = ALL_LANGS.filter((lang) =>
+    lang === 'vi' ? !result.meaningVi : lang === 'de' ? !result.meaningDe : !result.meaningEn
+  );
+  if (missingAfterGtx.length > 0 && cleanSourceMeaning) {
+    const mmSource: SupportedLang = detectedSource ?? 'vi';
+    const mmResults = await Promise.all(
+      missingAfterGtx.map(async (targetLang) => ({
+        targetLang,
+        text: await translateViaMyMemory(cleanSourceMeaning, mmSource, targetLang)
+      }))
+    );
+
+    for (const item of mmResults) {
       if (!item.text) continue;
       if (item.targetLang === 'vi' && !result.meaningVi) result.meaningVi = item.text;
       if (item.targetLang === 'de' && !result.meaningDe) result.meaningDe = item.text;

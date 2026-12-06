@@ -3,6 +3,12 @@ import { CommunityWordRecord } from '../models/phoneme.model';
 import { ExplanationLanguage } from './phoneme-data.service';
 
 const LOCAL_WORDS_STORAGE_KEY = 'lautform_custom_words_v1';
+const VIET_DIACRITICS_REGEX =
+  /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+
+function hasVietnameseDiacritics(text: string): boolean {
+  return VIET_DIACRITICS_REGEX.test(text);
+}
 
 export interface AddWordInput {
   phonemeId: string;
@@ -137,13 +143,23 @@ export class CommunityWordsService {
     }
 
     const candidates = records.filter((r) => {
-      const targetEmpty =
+      const currentTargetMeaning =
         targetLang === 'vi'
-          ? !r.meaningVi
+          ? r.meaningVi
           : targetLang === 'de'
-            ? !r.meaningDe
-            : !r.meaningEn;
-      if (!targetEmpty) {
+            ? r.meaningDe
+            : r.meaningEn;
+
+      const needsTargetTranslation =
+        !currentTargetMeaning ||
+        (targetLang !== 'vi' && hasVietnameseDiacritics(currentTargetMeaning)) ||
+        Boolean(
+          r.meaningVi &&
+            r.meaningEn &&
+            r.meaningVi.trim().toLowerCase() === r.meaningEn.trim().toLowerCase()
+        );
+
+      if (!needsTargetTranslation) {
         return false;
       }
       const key = `${r.id}:${targetLang}`;
@@ -168,15 +184,11 @@ export class CommunityWordsService {
 
     await Promise.all(
       candidates.map(async (r) => {
-        const from: ExplanationLanguage = r.meaningVi
-          ? 'vi'
-          : r.meaningEn
-            ? 'en'
-            : 'de';
         const sourceMeaning = r.meaningVi || r.meaningEn || r.meaningDe;
         if (!sourceMeaning) {
           return;
         }
+        const from = hasVietnameseDiacritics(sourceMeaning) ? 'vi' : 'auto';
         try {
           const url =
             `/api/translate?word=${encodeURIComponent(r.word)}` +
@@ -213,9 +225,9 @@ export class CommunityWordsService {
       personalChanged = true;
       return {
         ...r,
-        meaningVi: r.meaningVi || tr.meaningVi || '',
-        meaningDe: r.meaningDe || tr.meaningDe || '',
-        meaningEn: r.meaningEn || tr.meaningEn || ''
+        meaningVi: tr.meaningVi || r.meaningVi || '',
+        meaningDe: tr.meaningDe || r.meaningDe || '',
+        meaningEn: tr.meaningEn || r.meaningEn || ''
       };
     });
     if (personalChanged) {
@@ -230,9 +242,9 @@ export class CommunityWordsService {
       approvedChanged = true;
       return {
         ...r,
-        meaningVi: r.meaningVi || tr.meaningVi || '',
-        meaningDe: r.meaningDe || tr.meaningDe || '',
-        meaningEn: r.meaningEn || tr.meaningEn || ''
+        meaningVi: tr.meaningVi || r.meaningVi || '',
+        meaningDe: tr.meaningDe || r.meaningDe || '',
+        meaningEn: tr.meaningEn || r.meaningEn || ''
       };
     });
     if (approvedChanged) {
