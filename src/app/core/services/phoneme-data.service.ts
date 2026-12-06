@@ -308,6 +308,19 @@ export class PhonemeDataService {
 
       window.history.replaceState({}, '', url.toString());
     });
+
+    // Tự động dịch bổ sung nghĩa VI / DE / EN cho các từ người dùng thêm còn thiếu ngôn ngữ đích
+    effect(() => {
+      const phonemeId = this.selectedPhonemeId();
+      const lang = this.explanationLanguage();
+      const matchingCustom = [
+        ...this.communityWords.personalWords().filter((cw) => cw.phonemeId === phonemeId),
+        ...this.communityWords.approvedWords().filter((cw) => cw.phonemeId === phonemeId)
+      ];
+      if (matchingCustom.length > 0) {
+        void this.communityWords.ensureTranslationsForRecords(matchingCustom, lang);
+      }
+    });
   }
 
   private initThemeAndMobileDefaults(): void {

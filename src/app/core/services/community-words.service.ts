@@ -26,6 +26,8 @@ export class CommunityWordsService {
 
   readonly isLoadingApproved = signal<boolean>(false);
 
+  private readonly attemptedTranslationKeys = new Set<string>();
+
   constructor() {
     void this.refreshApprovedWords();
   }
@@ -124,6 +126,118 @@ export class CommunityWordsService {
     const updated = this.personalWords().filter((w) => w.id !== id);
     this.personalWords.set(updated);
     this.savePersonalWords(updated);
+  }
+
+  async ensureTranslationsForRecords(
+    records: CommunityWordRecord[],
+    targetLang: ExplanationLanguage
+  ): Promise<void> {
+    if (typeof fetch === 'undefined' || records.length === 0) {
+      return;
+    }
+
+    const candidates = records.filter((r) => {
+      const targetEmpty =
+        targetLang === 'vi'
+          ? !r.meaningVi
+          : targetLang === 'de'
+            ? !r.meaningDe
+            : !r.meaningEn;
+      if (!targetEmpty) {
+        return false;
+      }
+      const key = `${r.id}:${targetLang}`;
+      if (this.attemptedTranslationKeys.has(key)) {
+        return false;
+      }
+      return Boolean(r.meaningVi || r.meaningEn || r.meaningDe);
+    });
+
+    if (candidates.length === 0) {
+      return;
+    }
+
+    for (const r of candidates) {
+      this.attemptedTranslationKeys.add(`${r.id}:${targetLang}`);
+    }
+
+    const updates = new Map<
+      string,
+      { meaningVi?: string; meaningDe?: string; meaningEn?: string }
+    >();
+
+    await Promise.all(
+      candidates.map(async (r) => {
+        const from: ExplanationLanguage = r.meaningVi
+          ? 'vi'
+          : r.meaningEn
+            ? 'en'
+            : 'de';
+        const sourceMeaning = r.meaningVi || r.meaningEn || r.meaningDe;
+        if (!sourceMeaning) {
+          return;
+        }
+        try {
+          const url =
+            `/api/translate?word=${encodeURIComponent(r.word)}` +
+            `&meaning=${encodeURIComponent(sourceMeaning)}` +
+            `&from=${encodeURIComponent(from)}` +
+            `&id=${encodeURIComponent(r.id)}`;
+          const res = await fetch(url);
+          const contentType = (res.headers.get('content-type') || '').toLowerCase();
+          if (!res.ok || !contentType.includes('application/json')) {
+            return;
+          }
+          const data = (await res.json()) as {
+            meaningVi?: string;
+            meaningDe?: string;
+            meaningEn?: string;
+          };
+          if (data.meaningVi || data.meaningDe || data.meaningEn) {
+            updates.set(r.id, data);
+          }
+        } catch {
+          // Offline / local dev mode fallback
+        }
+      })
+    );
+
+    if (updates.size === 0) {
+      return;
+    }
+
+    let personalChanged = false;
+    const nextPersonal = this.personalWords().map((r) => {
+      const tr = updates.get(r.id);
+      if (!tr) return r;
+      personalChanged = true;
+      return {
+        ...r,
+        meaningVi: r.meaningVi || tr.meaningVi || '',
+        meaningDe: r.meaningDe || tr.meaningDe || '',
+        meaningEn: r.meaningEn || tr.meaningEn || ''
+      };
+    });
+    if (personalChanged) {
+      this.personalWords.set(nextPersonal);
+      this.savePersonalWords(nextPersonal);
+    }
+
+    let approvedChanged = false;
+    const nextApproved = this.approvedWords().map((r) => {
+      const tr = updates.get(r.id);
+      if (!tr) return r;
+      approvedChanged = true;
+      return {
+        ...r,
+        meaningVi: r.meaningVi || tr.meaningVi || '',
+        meaningDe: r.meaningDe || tr.meaningDe || '',
+        meaningEn: r.meaningEn || tr.meaningEn || ''
+      };
+    });
+    if (approvedChanged) {
+      this.approvedWords.set(nextApproved);
+    }
   }
 
   async fetchAdminWords(
