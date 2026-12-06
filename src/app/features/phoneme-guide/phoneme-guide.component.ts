@@ -349,9 +349,11 @@ import { PronunciationCheckComponent } from './pronunciation-check.component';
                   class="font-mono text-[10px] px-2 py-0.5 rounded dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 dark:text-slate-400 text-slate-500"
                 >
                   {{
-                    word.audioPath
+                    word.audioPath && !word.audioPath.startsWith('/api/tts')
                       ? word.timeRange[0] + 's – ' + word.timeRange[1] + 's'
-                      : 'TTS • de-DE'
+                      : word.audioPath
+                        ? 'Audio • de-DE'
+                        : 'TTS • de-DE'
                   }}
                 </span>
 

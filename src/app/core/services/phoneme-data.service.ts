@@ -120,7 +120,7 @@ export class PhonemeDataService {
       word: cw.word,
       ipa: cw.ipa || '—',
       meaning,
-      audioPath: '',
+      audioPath: '/api/tts?word=' + encodeURIComponent(cw.word.trim()),
       timeRange: [0.1, 0.7],
       highlightedGrapheme: cw.highlightedGrapheme || undefined,
       source: isApproved ? 'community' : 'personal',

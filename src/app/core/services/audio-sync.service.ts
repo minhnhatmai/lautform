@@ -151,12 +151,15 @@ export class AudioSyncService {
   private playSessionId = 0;
   private idlePreloadStarted = false;
   private audioUnlocked = false;
+  private lastPreloadedWordsKey = '';
   private preferredGermanVoice: SpeechSynthesisVoice | null = null;
 
   private readonly isIosDevice =
     typeof navigator !== 'undefined' &&
     (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  private readonly supportsAudioSession =
+    typeof navigator !== 'undefined' && 'audioSession' in navigator;
 
   private readonly rawBytesCache = new Map<string, ArrayBuffer>();
   private readonly decodedBufferCache = new Map<string, AudioBuffer>();
@@ -172,14 +175,22 @@ export class AudioSyncService {
       this.scheduleIdlePhonemePreload();
     }
 
-    // Khi người dùng đổi sang âm vị khác, dừng phát, đưa thanh trượt về 50% và nạp trước âm thanh của âm vị này
+    // Khi người dùng đổi sang âm vị hoặc danh sách từ ví dụ thay đổi (thêm từ mới), nạp trước toàn bộ âm thanh ngay
     effect(
       () => {
         const phoneme = this.phonemeData.selectedPhoneme();
-        if (phoneme && phoneme.id !== this.lastPhonemeId) {
+        if (!phoneme) {
+          return;
+        }
+        if (phoneme.id !== this.lastPhonemeId) {
           this.lastPhonemeId = phoneme.id;
           this.stopPlayback(false);
           this.progress.set(0.5);
+        }
+        const wordsKey =
+          phoneme.id + ':' + phoneme.exampleWords.map((w) => w.audioPath || '').join('|');
+        if (wordsKey !== this.lastPreloadedWordsKey) {
+          this.lastPreloadedWordsKey = wordsKey;
           this.preloadPhonemeAssets(phoneme);
         }
       },
@@ -470,6 +481,32 @@ export class AudioSyncService {
         // Thử mở khóa lại ở lần chạm kế tiếp
       }
     }
+    void this.decodeCachedRawBytesForCurrentPhoneme();
+  }
+
+  private async decodeCachedRawBytesForCurrentPhoneme(): Promise<void> {
+    const phoneme = this.phonemeData.selectedPhoneme();
+    if (!phoneme) {
+      return;
+    }
+    const urls: string[] = [];
+    if (phoneme.phonemeAudioPath) {
+      urls.push(phoneme.phonemeAudioPath);
+    }
+    for (const word of phoneme.exampleWords) {
+      if (word.audioPath) {
+        urls.push(word.audioPath);
+      }
+    }
+    for (const url of urls) {
+      if (this.decodedBufferCache.has(url)) {
+        continue;
+      }
+      const bytes = this.rawBytesCache.get(url);
+      if (bytes) {
+        await this.decodeIntoCache(url, bytes);
+      }
+    }
   }
 
   private getSharedAudioElement(): HTMLAudioElement {
@@ -510,12 +547,12 @@ export class AudioSyncService {
     if (phoneme.phonemeAudioPath) {
       urls.push(phoneme.phonemeAudioPath);
     }
-    for (const word of phoneme.exampleWords.slice(0, 3)) {
+    for (const word of phoneme.exampleWords) {
       if (word.audioPath) {
         urls.push(word.audioPath);
       }
     }
-    for (const url of urls) {
+    for (const url of Array.from(new Set(urls))) {
       void this.preloadAudio(url);
     }
   }
@@ -581,8 +618,12 @@ export class AudioSyncService {
         let bytes = this.rawBytesCache.get(url);
         if (!bytes) {
           const response = await fetch(url, { cache: 'force-cache' });
-          const contentType = response.headers.get('content-type') || '';
-          if (!response.ok || contentType.toLowerCase().includes('text/html')) {
+          const contentType = (response.headers.get('content-type') || '').toLowerCase();
+          if (
+            !response.ok ||
+            contentType.includes('text/html') ||
+            contentType.includes('application/json')
+          ) {
             this.failedUrls.add(url);
             return false;
           }
@@ -666,22 +707,10 @@ export class AudioSyncService {
     }
 
     const isSlow = this.isSlowMotion();
+    const canUseWebAudioPlayback = !this.isIosDevice || this.supportsAudioSession;
 
-    // Trên iPhone/iPad Safari ưu tiên HTMLAudioElement dùng URL .mp3 trực tiếp để vượt công tắc gạt im lặng & tránh lỗi blob
-    if (this.isIosDevice) {
-      this.playOnSharedElement(
-        audioSrc,
-        isSlow ? 0.5 : 1.0,
-        phoneme,
-        word,
-        isolatedOnly,
-        sessionId,
-        true
-      );
-      return;
-    }
-
-    if (!isSlow) {
+    // Tốc độ 1.0x trên Desktop, Android và iOS 16.4+ (hỗ trợ navigator.audioSession): phát AudioBuffer trong RAM (< 2ms, vượt công tắc gạt im lặng)
+    if (!isSlow && canUseWebAudioPlayback) {
       const buffered = this.decodedBufferCache.get(audioSrc);
       if (buffered && this.playAudioBuffer(buffered, 1.0, sessionId)) {
         return;
@@ -695,10 +724,22 @@ export class AudioSyncService {
           if (decoded && this.playAudioBuffer(decoded, 1.0, sessionId)) {
             return;
           }
-          this.playOnSharedElement(audioSrc, 1.0, phoneme, word, isolatedOnly, sessionId, false);
+          this.playOnSharedElement(
+            audioSrc,
+            1.0,
+            phoneme,
+            word,
+            isolatedOnly,
+            sessionId,
+            this.isIosDevice
+          );
         });
         return;
       }
+    }
+
+    if (this.isIosDevice && !this.rawBytesCache.has(audioSrc)) {
+      void this.preloadAudio(audioSrc);
     }
 
     this.playOnSharedElement(
@@ -708,7 +749,7 @@ export class AudioSyncService {
       word,
       isolatedOnly,
       sessionId,
-      false
+      this.isIosDevice
     );
   }
 
@@ -825,11 +866,22 @@ export class AudioSyncService {
     if (!voices || voices.length === 0) {
       return;
     }
-    const deVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('de'));
+    const deVoices = voices.filter((v) => {
+      const normLang = v.lang.replace('_', '-').toLowerCase();
+      return normLang.startsWith('de') && !/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(v.name);
+    });
+
+    if (this.isIosDevice) {
+      const reliableIosVoice =
+        deVoices.find((v) => /anna|helena|martin|petra|markus|viktor|yannick/i.test(v.name)) ?? null;
+      this.preferredGermanVoice = reliableIosVoice;
+      return;
+    }
+
     this.preferredGermanVoice =
-      deVoices.find((v) => v.localService && v.lang.toLowerCase() === 'de-de') ??
+      deVoices.find((v) => v.localService && v.lang.replace('_', '-').toLowerCase() === 'de-de') ??
       deVoices.find((v) => v.localService) ??
-      deVoices.find((v) => v.lang.toLowerCase() === 'de-de') ??
+      deVoices.find((v) => v.lang.replace('_', '-').toLowerCase() === 'de-de') ??
       deVoices[0] ??
       null;
   }
@@ -848,6 +900,9 @@ export class AudioSyncService {
 
     if ('speechSynthesis' in window) {
       try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
         if (
           window.speechSynthesis.speaking ||
           (!this.isIosDevice && window.speechSynthesis.pending)

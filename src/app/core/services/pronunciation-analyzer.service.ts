@@ -175,10 +175,19 @@ export class PronunciationAnalyzerService {
       return;
     }
     try {
+      try {
+        const nav = navigator as Navigator & { audioSession?: { type: string } };
+        if (nav.audioSession) {
+          nav.audioSession.type = 'playback';
+        }
+      } catch {
+        // Ignore if navigator.audioSession is unavailable
+      }
       if (this.playbackAudio) {
         this.playbackAudio.pause();
       }
       const audio = new Audio(url);
+      audio.setAttribute('playsinline', '');
       this.playbackAudio = audio;
       void audio.play().catch(() => {});
     } catch {
@@ -254,6 +263,16 @@ export class PronunciationAnalyzerService {
     if (this.meterCtx) {
       void this.meterCtx.close().catch(() => {});
       this.meterCtx = null;
+    }
+    if (typeof navigator !== 'undefined') {
+      try {
+        const nav = navigator as Navigator & { audioSession?: { type: string } };
+        if (nav.audioSession) {
+          nav.audioSession.type = 'playback';
+        }
+      } catch {
+        // Ignore if navigator.audioSession is unavailable
+      }
     }
   }
 

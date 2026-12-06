@@ -72,8 +72,8 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
     phonemeAudioPath: 'assets/audio/phonemes/ue_short.mp3',
     exampleWords: [
       { word: 'Hütte', ipa: '[ˈhʏtə]', meaning: 'túp lều, nhà gỗ nhỏ', audioPath: 'assets/audio/words/huette.mp3', timeRange: [0.14, 0.34], highlightedGrapheme: 'ü' },
-      { word: 'fünf', ipa: '[fʏnf]', meaning: 'số năm (5)', audioPath: '', timeRange: [0.16, 0.36], highlightedGrapheme: 'ü' },
-      { word: 'Glück', ipa: '[ɡlʏk]', meaning: 'hạnh phúc, may mắn', audioPath: '', timeRange: [0.18, 0.38], highlightedGrapheme: 'ü' }
+      { word: 'fünf', ipa: '[fʏnf]', meaning: 'số năm (5)', audioPath: 'assets/audio/words/fuenf.mp3', timeRange: [0.16, 0.36], highlightedGrapheme: 'ü' },
+      { word: 'Glück', ipa: '[ɡlʏk]', meaning: 'hạnh phúc, may mắn', audioPath: 'assets/audio/words/glueck.mp3', timeRange: [0.18, 0.38], highlightedGrapheme: 'ü' }
     ],
     articulationSteps: [
       'Bước 1 (Thả lỏng lưỡi từ /yː/): Giữ đầu lưỡi sau răng dưới nhưng hạ thân lưỡi thấp hơn một chút so với /yː/ (tương đương độ cao âm /ɪ/ ngắn).',
@@ -161,9 +161,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm ngắn /œ/ hạ hàm và thân lưỡi thấp hơn so với /øː/, đồng thời độ mở môi rộng hơn giống như phát âm /ɛ/ kết hợp tròn môi.',
     phonemeAudioPath: 'assets/audio/phonemes/oe_short.mp3',
     exampleWords: [
-      { word: 'Götter', ipa: '[ˈɡœtɐ]', meaning: 'các vị thần', audioPath: '', timeRange: [0.14, 0.34], highlightedGrapheme: 'ö' },
-      { word: 'öffnen', ipa: '[ˈœfnən]', meaning: 'mở ra', audioPath: '', timeRange: [0.05, 0.28], highlightedGrapheme: 'ö' },
-      { word: 'zwölf', ipa: '[t͡svœlf]', meaning: 'số mười hai (12)', audioPath: '', timeRange: [0.2, 0.4], highlightedGrapheme: 'ö' }
+      { word: 'Götter', ipa: '[ˈɡœtɐ]', meaning: 'các vị thần', audioPath: 'assets/audio/words/goetter.mp3', timeRange: [0.14, 0.34], highlightedGrapheme: 'ö' },
+      { word: 'öffnen', ipa: '[ˈœfnən]', meaning: 'mở ra', audioPath: 'assets/audio/words/oeffnen.mp3', timeRange: [0.05, 0.28], highlightedGrapheme: 'ö' },
+      { word: 'zwölf', ipa: '[t͡svœlf]', meaning: 'số mười hai (12)', audioPath: 'assets/audio/words/zwoelf.mp3', timeRange: [0.2, 0.4], highlightedGrapheme: 'ö' }
     ],
     articulationSteps: [
       'Bước 1 (Đặt lưỡi như âm /ɛ/ ngắn): Hạ hàm dưới vừa phải, thân lưỡi trước ở độ cao nửa mở.',
@@ -210,8 +210,8 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /iː/ nâng lưỡi cao và sát ngạc cứng hơn, đồng thời kéo căng khóe miệng sang hai bên hơn hẳn âm ngắn thả lỏng /ɪ/.',
     phonemeAudioPath: 'assets/audio/phonemes/i_long.mp3',
     exampleWords: [
-      { word: 'ihr', ipa: '[iːɐ̯]', meaning: 'các bạn / của cô ấy', audioPath: '', timeRange: [0.05, 0.45], highlightedGrapheme: 'ih' },
-      { word: 'Liebe', ipa: '[ˈliːbə]', meaning: 'tình yêu', audioPath: '', timeRange: [0.14, 0.52], highlightedGrapheme: 'ie' },
+      { word: 'ihr', ipa: '[iːɐ̯]', meaning: 'các bạn / của cô ấy', audioPath: 'assets/audio/words/ihr.mp3', timeRange: [0.05, 0.45], highlightedGrapheme: 'ih' },
+      { word: 'Liebe', ipa: '[ˈliːbə]', meaning: 'tình yêu', audioPath: 'assets/audio/words/liebe.mp3', timeRange: [0.14, 0.52], highlightedGrapheme: 'ie' },
       { word: 'wir', ipa: '[viːɐ̯]', meaning: 'chúng tôi', audioPath: 'assets/audio/words/wir.mp3', timeRange: [0.14, 0.48], highlightedGrapheme: 'i' }
     ],
     articulationSteps: [
@@ -257,7 +257,7 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
     exampleWords: [
       { word: 'ich', ipa: '[ɪç]', meaning: 'tôi', audioPath: 'assets/audio/words/ich.mp3', timeRange: [0.04, 0.24], highlightedGrapheme: 'i' },
       { word: 'Mitte', ipa: '[ˈmɪtə]', meaning: 'ở giữa, trung tâm', audioPath: 'assets/audio/words/mitte.mp3', timeRange: [0.14, 0.3], highlightedGrapheme: 'i' },
-      { word: 'Kind', ipa: '[kɪnt]', meaning: 'đứa trẻ', audioPath: '', timeRange: [0.14, 0.32], highlightedGrapheme: 'i' }
+      { word: 'Kind', ipa: '[kɪnt]', meaning: 'đứa trẻ', audioPath: 'assets/audio/words/kind.mp3', timeRange: [0.14, 0.32], highlightedGrapheme: 'i' }
     ],
     articulationSteps: [
       'Bước 1 (Thả lỏng hoàn toàn môi và má): Không kéo căng khóe miệng như âm "i" tiếng Việt.',
@@ -300,9 +300,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /eː/ dài có lưỡi nâng cao và căng hơn hẳn âm /ɛ/ ngắn, nghe sáng và khép hơn âm "ê" tiếng Việt một chút (không trượt thành "ê-i").',
     phonemeAudioPath: 'assets/audio/phonemes/e_long.mp3',
     exampleWords: [
-      { word: 'See', ipa: '[zeː]', meaning: 'hồ nước / biển', audioPath: '', timeRange: [0.16, 0.54], highlightedGrapheme: 'ee' },
-      { word: 'gehen', ipa: '[ˈɡeːən]', meaning: 'đi bộ, đi', audioPath: '', timeRange: [0.14, 0.5], highlightedGrapheme: 'eh' },
-      { word: 'leben', ipa: '[ˈleːbn̩]', meaning: 'sống', audioPath: '', timeRange: [0.14, 0.48], highlightedGrapheme: 'e' }
+      { word: 'See', ipa: '[zeː]', meaning: 'hồ nước / biển', audioPath: 'assets/audio/words/see.mp3', timeRange: [0.16, 0.54], highlightedGrapheme: 'ee' },
+      { word: 'gehen', ipa: '[ˈɡeːən]', meaning: 'đi bộ, đi', audioPath: 'assets/audio/words/gehen.mp3', timeRange: [0.14, 0.5], highlightedGrapheme: 'eh' },
+      { word: 'leben', ipa: '[ˈleːbn̩]', meaning: 'sống', audioPath: 'assets/audio/words/leben.mp3', timeRange: [0.14, 0.48], highlightedGrapheme: 'e' }
     ],
     articulationSteps: [
       'Bước 1 (Kéo căng nhẹ khóe miệng): Khép hàm hơn âm "e", hơi căng khóe miệng sang hai bên.',
@@ -345,9 +345,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /ɛ/ hạ thấp thân lưỡi và mở hàm rộng hơn /eː/, phát âm ngắn và thả lỏng gần giống âm "e" ngắn trong tiếng Việt.',
     phonemeAudioPath: 'assets/audio/phonemes/e_short.mp3',
     exampleWords: [
-      { word: 'Bett', ipa: '[bɛt]', meaning: 'cái giường', audioPath: '', timeRange: [0.14, 0.34], highlightedGrapheme: 'e' },
-      { word: 'Männer', ipa: '[ˈmɛnɐ]', meaning: 'những người đàn ông', audioPath: '', timeRange: [0.14, 0.34], highlightedGrapheme: 'ä' },
-      { word: 'sprechen', ipa: '[ˈʃpʁɛçn̩]', meaning: 'nói, trò chuyện', audioPath: '', timeRange: [0.22, 0.4], highlightedGrapheme: 'e' }
+      { word: 'Bett', ipa: '[bɛt]', meaning: 'cái giường', audioPath: 'assets/audio/words/bett.mp3', timeRange: [0.14, 0.34], highlightedGrapheme: 'e' },
+      { word: 'Männer', ipa: '[ˈmɛnɐ]', meaning: 'những người đàn ông', audioPath: 'assets/audio/words/maenner.mp3', timeRange: [0.14, 0.34], highlightedGrapheme: 'ä' },
+      { word: 'sprechen', ipa: '[ˈʃpʁɛçn̩]', meaning: 'nói, trò chuyện', audioPath: 'assets/audio/words/sprechen.mp3', timeRange: [0.22, 0.4], highlightedGrapheme: 'e' }
     ],
     articulationSteps: [
       'Bước 1 (Hạ hàm nửa mở): Mở hàm dưới rộng hơn âm /eː/ để tạo khoang miệng thoáng.',
@@ -390,9 +390,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /ɛː/ giữ độ dài ngang bằng /eː/ nhưng mở hàm và hạ lưỡi thấp xuống hẳn như chữ "e" dài (phân biệt cặp tối thiểu như "Käse" / "Bären" vs "Beeren").',
     phonemeAudioPath: 'assets/audio/phonemes/ae_long.mp3',
     exampleWords: [
-      { word: 'Käse', ipa: '[ˈkɛːzə]', meaning: 'phô mai', audioPath: '', timeRange: [0.14, 0.5], highlightedGrapheme: 'ä' },
-      { word: 'Mädchen', ipa: '[ˈmɛːtçən]', meaning: 'cô gái, bé gái', audioPath: '', timeRange: [0.14, 0.48], highlightedGrapheme: 'ä' },
-      { word: 'wählen', ipa: '[ˈvɛːlən]', meaning: 'lựa chọn, bầu chọn', audioPath: '', timeRange: [0.14, 0.5], highlightedGrapheme: 'äh' }
+      { word: 'Käse', ipa: '[ˈkɛːzə]', meaning: 'phô mai', audioPath: 'assets/audio/words/kaese.mp3', timeRange: [0.14, 0.5], highlightedGrapheme: 'ä' },
+      { word: 'Mädchen', ipa: '[ˈmɛːtçən]', meaning: 'cô gái, bé gái', audioPath: 'assets/audio/words/maedchen.mp3', timeRange: [0.14, 0.48], highlightedGrapheme: 'ä' },
+      { word: 'wählen', ipa: '[ˈvɛːlən]', meaning: 'lựa chọn, bầu chọn', audioPath: 'assets/audio/words/waehlen.mp3', timeRange: [0.14, 0.5], highlightedGrapheme: 'äh' }
     ],
     articulationSteps: [
       'Bước 1 (Mở rộng hàm): Hạ hàm dưới rộng như khi nói chữ "e" tiếng Việt.',
@@ -439,9 +439,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm Schwa /ə/ đặt lưỡi hoàn toàn ở trung tâm khoang miệng (cao hơn /ɐ/), dùng cho đuôi "-e" như "bitte", "Katze", còn /ɐ/ hạ thấp hơn cho đuôi "-er".',
     phonemeAudioPath: 'assets/audio/phonemes/schwa.mp3',
     exampleWords: [
-      { word: 'bitte', ipa: '[ˈbɪtə]', meaning: 'làm ơn / không có gì', audioPath: '', timeRange: [0.36, 0.56], highlightedGrapheme: 'e' },
-      { word: 'Name', ipa: '[ˈnaːmə]', meaning: 'tên gọi', audioPath: '', timeRange: [0.42, 0.6], highlightedGrapheme: 'e' },
-      { word: 'gesehen', ipa: '[ɡəˈzeːən]', meaning: 'đã nhìn thấy', audioPath: '', timeRange: [0.1, 0.24], highlightedGrapheme: 'ge' }
+      { word: 'bitte', ipa: '[ˈbɪtə]', meaning: 'làm ơn / không có gì', audioPath: 'assets/audio/words/bitte.mp3', timeRange: [0.36, 0.56], highlightedGrapheme: 'e' },
+      { word: 'Name', ipa: '[ˈnaːmə]', meaning: 'tên gọi', audioPath: 'assets/audio/words/name.mp3', timeRange: [0.42, 0.6], highlightedGrapheme: 'e' },
+      { word: 'gesehen', ipa: '[ɡəˈzeːən]', meaning: 'đã nhìn thấy', audioPath: 'assets/audio/words/gesehen.mp3', timeRange: [0.1, 0.24], highlightedGrapheme: 'ge' }
     ],
     articulationSteps: [
       'Bước 1 (Thả lỏng toàn bộ cơ mặt): Để môi và hàm ở vị trí nghỉ tự nhiên, không gắng sức.',
@@ -484,8 +484,8 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /ɐ/ có lưỡi hạ thấp và mở hàm hơn âm Schwa /ə/, nghe gần giống chữ "a" nhẹ ngắn — là cách phát âm chuẩn của đuôi "-er" trong tiếng Đức.',
     phonemeAudioPath: 'assets/audio/phonemes/tiefschwa.mp3',
     exampleWords: [
-      { word: 'Vater', ipa: '[ˈfaːtɐ]', meaning: 'người cha', audioPath: '', timeRange: [0.44, 0.64], highlightedGrapheme: 'er' },
-      { word: 'Wasser', ipa: '[ˈvasɐ]', meaning: 'nước', audioPath: '', timeRange: [0.42, 0.62], highlightedGrapheme: 'er' },
+      { word: 'Vater', ipa: '[ˈfaːtɐ]', meaning: 'người cha', audioPath: 'assets/audio/words/vater.mp3', timeRange: [0.44, 0.64], highlightedGrapheme: 'er' },
+      { word: 'Wasser', ipa: '[ˈvasɐ]', meaning: 'nước', audioPath: 'assets/audio/words/wasser.mp3', timeRange: [0.42, 0.62], highlightedGrapheme: 'er' },
       { word: 'Bruder', ipa: '[ˈbʁuːdɐ]', meaning: 'anh / em trai', audioPath: 'assets/audio/words/bruder.mp3', timeRange: [0.44, 0.64], highlightedGrapheme: 'er' }
     ],
     articulationSteps: [
@@ -529,9 +529,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /aː/ dài mở hàm rộng tối đa và kéo gốc lưỡi hơi lùi sâu hơn một chút so với âm /a/ ngắn sáng, tạo âm sắc trầm và vang.',
     phonemeAudioPath: 'assets/audio/phonemes/a_long.mp3',
     exampleWords: [
-      { word: 'Tag', ipa: '[taːk]', meaning: 'ngày, ban ngày', audioPath: '', timeRange: [0.14, 0.5], highlightedGrapheme: 'a' },
-      { word: 'Bahn', ipa: '[baːn]', meaning: 'đường sắt, tàu điện', audioPath: '', timeRange: [0.14, 0.52], highlightedGrapheme: 'ah' },
-      { word: 'Staat', ipa: '[ʃtaːt]', meaning: 'nhà nước, quốc gia', audioPath: '', timeRange: [0.22, 0.58], highlightedGrapheme: 'aa' }
+      { word: 'Tag', ipa: '[taːk]', meaning: 'ngày, ban ngày', audioPath: 'assets/audio/words/tag.mp3', timeRange: [0.14, 0.5], highlightedGrapheme: 'a' },
+      { word: 'Bahn', ipa: '[baːn]', meaning: 'đường sắt, tàu điện', audioPath: 'assets/audio/words/bahn.mp3', timeRange: [0.14, 0.52], highlightedGrapheme: 'ah' },
+      { word: 'Staat', ipa: '[ʃtaːt]', meaning: 'nhà nước, quốc gia', audioPath: 'assets/audio/words/staat.mp3', timeRange: [0.22, 0.58], highlightedGrapheme: 'aa' }
     ],
     articulationSteps: [
       'Bước 1 (Mở rộng hàm dưới): Hạ cằm xuống sâu để khoang miệng mở rộng tối đa theo chiều dọc.',
@@ -574,9 +574,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /a/ ngắn có thân lưỡi hơi tiến ra trước và sáng hơn /aː/ dài, đồng thời được phát ra nhanh và dứt khoát trước phụ âm.',
     phonemeAudioPath: 'assets/audio/phonemes/a_short.mp3',
     exampleWords: [
-      { word: 'Mann', ipa: '[man]', meaning: 'người đàn ông', audioPath: '', timeRange: [0.14, 0.34], highlightedGrapheme: 'a' },
-      { word: 'Stadt', ipa: '[ʃtat]', meaning: 'thành phố', audioPath: '', timeRange: [0.22, 0.4], highlightedGrapheme: 'a' },
-      { word: 'Hand', ipa: '[hant]', meaning: 'bàn tay', audioPath: '', timeRange: [0.14, 0.34], highlightedGrapheme: 'a' }
+      { word: 'Mann', ipa: '[man]', meaning: 'người đàn ông', audioPath: 'assets/audio/words/mann.mp3', timeRange: [0.14, 0.34], highlightedGrapheme: 'a' },
+      { word: 'Stadt', ipa: '[ʃtat]', meaning: 'thành phố', audioPath: 'assets/audio/words/stadt.mp3', timeRange: [0.22, 0.4], highlightedGrapheme: 'a' },
+      { word: 'Hand', ipa: '[hant]', meaning: 'bàn tay', audioPath: 'assets/audio/words/hand.mp3', timeRange: [0.14, 0.34], highlightedGrapheme: 'a' }
     ],
     articulationSteps: [
       'Bước 1 (Mở hàm vừa rộng): Hạ hàm dưới tự nhiên, lưỡi nằm thấp ở trung tâm khoang miệng.',
@@ -623,8 +623,8 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
     phonemeAudioPath: 'assets/audio/phonemes/u_long.mp3',
     exampleWords: [
       { word: 'Buch', ipa: '[buːx]', meaning: 'quyển sách', audioPath: 'assets/audio/words/buch.mp3', timeRange: [0.14, 0.48], highlightedGrapheme: 'u' },
-      { word: 'Uhr', ipa: '[uːɐ̯]', meaning: 'đồng hồ / giờ', audioPath: '', timeRange: [0.05, 0.44], highlightedGrapheme: 'Uh' },
-      { word: 'gut', ipa: '[ɡuːt]', meaning: 'tốt, giỏi', audioPath: '', timeRange: [0.14, 0.5], highlightedGrapheme: 'u' }
+      { word: 'Uhr', ipa: '[uːɐ̯]', meaning: 'đồng hồ / giờ', audioPath: 'assets/audio/words/uhr.mp3', timeRange: [0.05, 0.44], highlightedGrapheme: 'Uh' },
+      { word: 'gut', ipa: '[ɡuːt]', meaning: 'tốt, giỏi', audioPath: 'assets/audio/words/gut.mp3', timeRange: [0.14, 0.5], highlightedGrapheme: 'u' }
     ],
     articulationSteps: [
       'Bước 1 (Kéo lưỡi lùi cao về sau): Rút đầu lưỡi lùi khỏi răng dưới, nâng cao thân lưỡi sau hướng lên ngạc mềm.',
@@ -667,9 +667,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm ngắn /ʊ/ hạ lưng lưỡi thấp hơn và tiến vào trung tâm hơn so với /uː/, đồng thời độ chu môi nhẹ và thả lỏng hơn.',
     phonemeAudioPath: 'assets/audio/phonemes/u_short.mp3',
     exampleWords: [
-      { word: 'Hund', ipa: '[hʊnt]', meaning: 'con chó', audioPath: '', timeRange: [0.14, 0.34], highlightedGrapheme: 'u' },
-      { word: 'Mutter', ipa: '[ˈmʊtɐ]', meaning: 'người mẹ', audioPath: '', timeRange: [0.14, 0.32], highlightedGrapheme: 'u' },
-      { word: 'und', ipa: '[ʊnt]', meaning: 'và', audioPath: '', timeRange: [0.05, 0.24], highlightedGrapheme: 'u' }
+      { word: 'Hund', ipa: '[hʊnt]', meaning: 'con chó', audioPath: 'assets/audio/words/hund.mp3', timeRange: [0.14, 0.34], highlightedGrapheme: 'u' },
+      { word: 'Mutter', ipa: '[ˈmʊtɐ]', meaning: 'người mẹ', audioPath: 'assets/audio/words/mutter.mp3', timeRange: [0.14, 0.32], highlightedGrapheme: 'u' },
+      { word: 'und', ipa: '[ʊnt]', meaning: 'và', audioPath: 'assets/audio/words/und.mp3', timeRange: [0.05, 0.24], highlightedGrapheme: 'u' }
     ],
     articulationSteps: [
       'Bước 1 (Thả lỏng lưỡi sau): Đặt thân lưỡi sau ở độ cao gần đóng, hơi hướng về trung tâm.',
@@ -713,8 +713,8 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
     phonemeAudioPath: 'assets/audio/phonemes/o_long.mp3',
     exampleWords: [
       { word: 'rot', ipa: '[ʁoːt]', meaning: 'màu đỏ', audioPath: 'assets/audio/words/rot.mp3', timeRange: [0.16, 0.54], highlightedGrapheme: 'o' },
-      { word: 'Sohn', ipa: '[zoːn]', meaning: 'con trai', audioPath: '', timeRange: [0.16, 0.54], highlightedGrapheme: 'oh' },
-      { word: 'Boot', ipa: '[boːt]', meaning: 'con thuyền', audioPath: '', timeRange: [0.14, 0.52], highlightedGrapheme: 'oo' }
+      { word: 'Sohn', ipa: '[zoːn]', meaning: 'con trai', audioPath: 'assets/audio/words/sohn.mp3', timeRange: [0.16, 0.54], highlightedGrapheme: 'oh' },
+      { word: 'Boot', ipa: '[boːt]', meaning: 'con thuyền', audioPath: 'assets/audio/words/boot.mp3', timeRange: [0.14, 0.52], highlightedGrapheme: 'oo' }
     ],
     articulationSteps: [
       'Bước 1 (Chu tròn môi hình chữ O nhỏ): Đưa môi ra trước thành vòng tròn gọn, khép hàm.',
@@ -757,9 +757,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /ɔ/ ngắn mở hàm rộng hơn và hạ lưỡi thấp hơn /oː/, nghe gần giống chữ "o" ngắn trong tiếng Việt.',
     phonemeAudioPath: 'assets/audio/phonemes/o_short.mp3',
     exampleWords: [
-      { word: 'Gott', ipa: '[ɡɔt]', meaning: 'Chúa, Thượng đế', audioPath: '', timeRange: [0.14, 0.34], highlightedGrapheme: 'o' },
-      { word: 'Kopf', ipa: '[kɔp͡f]', meaning: 'cái đầu', audioPath: '', timeRange: [0.14, 0.32], highlightedGrapheme: 'o' },
-      { word: 'offen', ipa: '[ˈɔfn̩]', meaning: 'mở, cởi mở', audioPath: '', timeRange: [0.05, 0.26], highlightedGrapheme: 'o' }
+      { word: 'Gott', ipa: '[ɡɔt]', meaning: 'Chúa, Thượng đế', audioPath: 'assets/audio/words/gott.mp3', timeRange: [0.14, 0.34], highlightedGrapheme: 'o' },
+      { word: 'Kopf', ipa: '[kɔp͡f]', meaning: 'cái đầu', audioPath: 'assets/audio/words/kopf.mp3', timeRange: [0.14, 0.32], highlightedGrapheme: 'o' },
+      { word: 'offen', ipa: '[ˈɔfn̩]', meaning: 'mở, cởi mở', audioPath: 'assets/audio/words/offen.mp3', timeRange: [0.05, 0.26], highlightedGrapheme: 'o' }
     ],
     articulationSteps: [
       'Bước 1 (Mở hàm nửa mở): Hạ hàm dưới rộng hơn /oː/, môi tròn mở lớn.',
@@ -855,9 +855,9 @@ export const GERMAN_VOWELS_AND_DIPHTHONGS_DATA: GermanPhoneme[] = [
       'Âm /aʊ̯/ bắt đầu từ /a/ mở hàm rộng giống /aː/, sau đó kéo lưỡi lùi về sau và chu tròn hai môi lên vị trí /ʊ/ (tương tự "ao/au" tiếng Việt nhưng môi tròn rõ hơn).',
     phonemeAudioPath: '',
     exampleWords: [
-      { word: 'Haus', ipa: '[haʊ̯s]', meaning: 'ngôi nhà', audioPath: '', timeRange: [0.14, 0.5], highlightedGrapheme: 'au' },
-      { word: 'Auto', ipa: '[ˈaʊ̯to]', meaning: 'xe ô tô', audioPath: '', timeRange: [0.05, 0.36], highlightedGrapheme: 'Au' },
-      { word: 'Frau', ipa: '[fʁaʊ̯]', meaning: 'phụ nữ, bà/cô', audioPath: '', timeRange: [0.18, 0.56], highlightedGrapheme: 'au' }
+      { word: 'Haus', ipa: '[haʊ̯s]', meaning: 'ngôi nhà', audioPath: 'assets/audio/words/haus.mp3', timeRange: [0.14, 0.5], highlightedGrapheme: 'au' },
+      { word: 'Auto', ipa: '[ˈaʊ̯to]', meaning: 'xe ô tô', audioPath: 'assets/audio/words/auto.mp3', timeRange: [0.05, 0.36], highlightedGrapheme: 'Au' },
+      { word: 'Frau', ipa: '[fʁaʊ̯]', meaning: 'phụ nữ, bà/cô', audioPath: 'assets/audio/words/frau.mp3', timeRange: [0.18, 0.56], highlightedGrapheme: 'au' }
     ],
     articulationSteps: [
       'Bước 1 (Mở rộng hàm ở vị trí /a/): Hạ hàm và trải thấp lưỡi để phát âm phần đầu "a" rõ ràng.',
