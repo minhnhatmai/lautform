@@ -82,8 +82,8 @@ export class PhonemeDataService {
         : p;
 
       const customRecords = [
-        ...personal.filter((cw) => cw.phonemeId === p.id),
-        ...approved.filter((cw) => cw.phonemeId === p.id)
+        ...approved.filter((cw) => cw.phonemeId === p.id),
+        ...personal.filter((cw) => cw.phonemeId === p.id)
       ];
       if (customRecords.length === 0) {
         return base;

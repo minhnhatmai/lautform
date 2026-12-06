@@ -52,6 +52,22 @@ export class CommunityWordsService {
       };
       if (Array.isArray(data.words)) {
         this.approvedWords.set(data.words);
+
+        // Xóa các bản Pending/Local cũ khỏi localStorage khi từ đã được Admin duyệt lên danh sách cộng đồng
+        const approvedIds = new Set(data.words.map((w) => w.id));
+        const approvedKeys = new Set(
+          data.words.map((w) => `${w.phonemeId}:${w.word.trim().toLowerCase()}`)
+        );
+        const currentPersonal = this.personalWords();
+        const pruned = currentPersonal.filter(
+          (p) =>
+            !approvedIds.has(p.id) &&
+            !approvedKeys.has(`${p.phonemeId}:${p.word.trim().toLowerCase()}`)
+        );
+        if (pruned.length !== currentPersonal.length) {
+          this.personalWords.set(pruned);
+          this.savePersonalWords(pruned);
+        }
       }
     } catch {
       // Static local mode without Pages Functions — keep personal localStorage words cleanly
