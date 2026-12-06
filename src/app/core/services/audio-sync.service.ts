@@ -144,12 +144,19 @@ export class AudioSyncService {
   private lastTimestamp = 0;
   private lastPhonemeId = '';
   private forceIsolatedAudio = false;
-  private audioElement: HTMLAudioElement | null = null;
+  private sharedAudioElement: HTMLAudioElement | null = null;
   private audioCtx: AudioContext | null = null;
   private activeBufferSource: AudioBufferSourceNode | null = null;
+  private activeUtterance: SpeechSynthesisUtterance | null = null;
   private playSessionId = 0;
   private idlePreloadStarted = false;
+  private audioUnlocked = false;
   private preferredGermanVoice: SpeechSynthesisVoice | null = null;
+
+  private readonly isIosDevice =
+    typeof navigator !== 'undefined' &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
   private readonly rawBytesCache = new Map<string, ArrayBuffer>();
   private readonly decodedBufferCache = new Map<string, AudioBuffer>();
@@ -159,6 +166,8 @@ export class AudioSyncService {
 
   constructor() {
     if (typeof window !== 'undefined') {
+      this.configureAudioSessionPlayback();
+      this.setupUserGestureUnlock();
       this.initGermanVoice();
       this.scheduleIdlePhonemePreload();
     }
@@ -189,6 +198,8 @@ export class AudioSyncService {
 
   /** Phát âm vị hiện tại hoặc từ ví dụ */
   play(word?: ExampleWord, options?: { isolatedAudio?: boolean }): void {
+    this.unlockAudioOnUserGesture();
+
     const phoneme = this.phonemeData.selectedPhoneme();
     const activeWord = word ?? this.phonemeData.selectedExampleWord();
     const isolated = Boolean(options?.isolatedAudio);
@@ -218,7 +229,9 @@ export class AudioSyncService {
     const useIsolated = this.focusOnPhoneme() || isolated;
     const audioSrc = useIsolated ? phoneme.phonemeAudioPath : activeWord?.audioPath || '';
     const isSlow = this.isSlowMotion();
+    // Trên iOS Safari giữ 100% đồng bộ trong user gesture để không bị WebKit chặn phát
     const isReadyInRam =
+      this.isIosDevice ||
       !audioSrc ||
       this.failedUrls.has(audioSrc) ||
       (isSlow ? this.rawBytesCache.has(audioSrc) : this.decodedBufferCache.has(audioSrc));
@@ -382,14 +395,13 @@ export class AudioSyncService {
       }
       this.activeBufferSource = null;
     }
-    if (this.audioElement) {
-      this.audioElement.pause();
-      this.audioElement = null;
+    if (this.sharedAudioElement) {
+      this.sharedAudioElement.pause();
     }
     if (
       typeof window !== 'undefined' &&
       'speechSynthesis' in window &&
-      (window.speechSynthesis.speaking || window.speechSynthesis.pending)
+      (window.speechSynthesis.speaking || (!this.isIosDevice && window.speechSynthesis.pending))
     ) {
       window.speechSynthesis.cancel();
     }
@@ -400,6 +412,78 @@ export class AudioSyncService {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+  }
+
+  private configureAudioSessionPlayback(): void {
+    if (typeof navigator === 'undefined') {
+      return;
+    }
+    try {
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession && nav.audioSession.type !== 'playback') {
+        nav.audioSession.type = 'playback';
+      }
+    } catch {
+      // Bỏ qua nếu trình duyệt chưa hỗ trợ navigator.audioSession
+    }
+  }
+
+  private setupUserGestureUnlock(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const events = ['touchstart', 'pointerdown', 'click'] as const;
+    const onFirstGesture = () => {
+      this.unlockAudioOnUserGesture();
+      for (const evt of events) {
+        window.removeEventListener(evt, onFirstGesture, true);
+      }
+    };
+    for (const evt of events) {
+      window.addEventListener(evt, onFirstGesture, { capture: true, passive: true });
+    }
+  }
+
+  private unlockAudioOnUserGesture(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    this.configureAudioSessionPlayback();
+    this.getSharedAudioElement();
+
+    const ctx = this.getAudioContext();
+    if (!ctx) {
+      return;
+    }
+    if (ctx.state !== 'running') {
+      void ctx.resume().catch(() => {});
+    }
+    if (!this.audioUnlocked) {
+      try {
+        const silentBuffer = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = silentBuffer;
+        src.connect(ctx.destination);
+        src.start(0);
+        this.audioUnlocked = true;
+      } catch {
+        // Thử mở khóa lại ở lần chạm kế tiếp
+      }
+    }
+  }
+
+  private getSharedAudioElement(): HTMLAudioElement {
+    if (!this.sharedAudioElement) {
+      const audio = new Audio() as HTMLAudioElement & {
+        webkitPreservesPitch?: boolean;
+      };
+      audio.preload = 'auto';
+      audio.setAttribute('playsinline', '');
+      audio.preservesPitch = true;
+      audio.webkitPreservesPitch = true;
+      this.sharedAudioElement = audio;
+    }
+    return this.sharedAudioElement;
   }
 
   private getAudioContext(): AudioContext | null {
@@ -510,7 +594,9 @@ export class AudioSyncService {
           this.rawBytesCache.set(url, bytes);
         }
 
-        await this.decodeIntoCache(url, bytes);
+        if (!this.isIosDevice || this.audioCtx !== null) {
+          await this.decodeIntoCache(url, bytes);
+        }
         return true;
       } catch {
         this.failedUrls.add(url);
@@ -575,15 +661,29 @@ export class AudioSyncService {
     const audioSrc = useIsolated ? phoneme.phonemeAudioPath : word?.audioPath || '';
 
     if (!audioSrc || this.failedUrls.has(audioSrc)) {
-      this.playFallbackAudio(phoneme, word, isolatedOnly);
+      this.playFallbackAudio(phoneme, word, isolatedOnly, sessionId);
       return;
     }
 
     const isSlow = this.isSlowMotion();
 
+    // Trên iPhone/iPad Safari ưu tiên HTMLAudioElement dùng URL .mp3 trực tiếp để vượt công tắc gạt im lặng & tránh lỗi blob
+    if (this.isIosDevice) {
+      this.playOnSharedElement(
+        audioSrc,
+        isSlow ? 0.5 : 1.0,
+        phoneme,
+        word,
+        isolatedOnly,
+        sessionId,
+        true
+      );
+      return;
+    }
+
     if (!isSlow) {
       const buffered = this.decodedBufferCache.get(audioSrc);
-      if (buffered && this.playAudioBuffer(buffered, 1.0)) {
+      if (buffered && this.playAudioBuffer(buffered, 1.0, sessionId)) {
         return;
       }
       const rawBytes = this.rawBytesCache.get(audioSrc);
@@ -592,27 +692,51 @@ export class AudioSyncService {
           if (sessionId !== this.playSessionId || !this.isPlaying()) {
             return;
           }
-          if (decoded && this.playAudioBuffer(decoded, 1.0)) {
+          if (decoded && this.playAudioBuffer(decoded, 1.0, sessionId)) {
             return;
           }
-          this.playFromBlobOrElement(audioSrc, 1.0, phoneme, word, isolatedOnly, sessionId);
+          this.playOnSharedElement(audioSrc, 1.0, phoneme, word, isolatedOnly, sessionId, false);
         });
         return;
       }
     }
 
-    this.playFromBlobOrElement(audioSrc, isSlow ? 0.5 : 1.0, phoneme, word, isolatedOnly, sessionId);
+    this.playOnSharedElement(
+      audioSrc,
+      isSlow ? 0.5 : 1.0,
+      phoneme,
+      word,
+      isolatedOnly,
+      sessionId,
+      false
+    );
   }
 
-  private playAudioBuffer(buffer: AudioBuffer, rate: number): boolean {
+  private playAudioBuffer(buffer: AudioBuffer, rate: number, sessionId: number): boolean {
     const ctx = this.getAudioContext();
     if (!ctx) {
       return false;
     }
     try {
-      if (ctx.state === 'suspended') {
-        void ctx.resume();
+      if (ctx.state !== 'running') {
+        void ctx
+          .resume()
+          .then(() => {
+            if (sessionId === this.playSessionId && this.isPlaying()) {
+              this.startBufferNode(ctx, buffer, rate);
+            }
+          })
+          .catch(() => {});
+        return true;
       }
+      return this.startBufferNode(ctx, buffer, rate);
+    } catch {
+      return false;
+    }
+  }
+
+  private startBufferNode(ctx: AudioContext, buffer: AudioBuffer, rate: number): boolean {
+    try {
       if (this.activeBufferSource) {
         try {
           this.activeBufferSource.stop();
@@ -638,39 +762,48 @@ export class AudioSyncService {
     }
   }
 
-  private playFromBlobOrElement(
+  private playOnSharedElement(
     audioSrc: string,
     rate: number,
     phoneme: GermanPhoneme,
     word: ExampleWord | undefined,
     isolatedOnly: boolean,
-    sessionId: number
+    sessionId: number,
+    preferDirectUrl: boolean
   ): void {
     try {
-      if (this.audioElement) {
-        this.audioElement.pause();
-      }
-      const playableUrl = this.getOrCreateBlobUrl(audioSrc) ?? audioSrc;
-      const audio = new Audio(playableUrl) as HTMLAudioElement & {
+      const audio = this.getSharedAudioElement() as HTMLAudioElement & {
         webkitPreservesPitch?: boolean;
       };
+      audio.pause();
+
+      const playableUrl = preferDirectUrl ? audioSrc : (this.getOrCreateBlobUrl(audioSrc) ?? audioSrc);
+      if (audio.dataset['srcKey'] !== playableUrl || audio.readyState === 0) {
+        audio.dataset['srcKey'] = playableUrl;
+        audio.src = playableUrl;
+      }
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // iOS Safari có thể báo InvalidStateError khi readyState == 0 ngay sau khi đổi src
+      }
+
       audio.playbackRate = rate;
       audio.preservesPitch = true;
       audio.webkitPreservesPitch = true;
-      this.audioElement = audio;
 
       audio.play().catch(() => {
         if (sessionId !== this.playSessionId) {
           return;
         }
         const buffered = this.decodedBufferCache.get(audioSrc);
-        if (buffered && this.playAudioBuffer(buffered, rate)) {
+        if (buffered && this.playAudioBuffer(buffered, rate, sessionId)) {
           return;
         }
-        this.playFallbackAudio(phoneme, word, isolatedOnly);
+        this.playFallbackAudio(phoneme, word, isolatedOnly, sessionId);
       });
     } catch {
-      this.playFallbackAudio(phoneme, word, isolatedOnly);
+      this.playFallbackAudio(phoneme, word, isolatedOnly, sessionId);
     }
   }
 
@@ -704,17 +837,21 @@ export class AudioSyncService {
   private playFallbackAudio(
     phoneme: GermanPhoneme,
     word?: ExampleWord,
-    isolatedOnly = false
+    isolatedOnly = false,
+    sessionId = this.playSessionId
   ): void {
     const dur = this.isSlowMotion() ? 1.1 : 0.55;
     if (this.focusOnPhoneme() || isolatedOnly || !word) {
-      this.synthesizePhonemeSound(phoneme, dur);
+      this.synthesizePhonemeSound(phoneme, dur, sessionId);
       return;
     }
 
     if ('speechSynthesis' in window) {
       try {
-        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        if (
+          window.speechSynthesis.speaking ||
+          (!this.isIosDevice && window.speechSynthesis.pending)
+        ) {
           window.speechSynthesis.cancel();
         }
         if (!this.preferredGermanVoice) {
@@ -725,18 +862,34 @@ export class AudioSyncService {
           utter.voice = this.preferredGermanVoice;
         }
         utter.lang = this.preferredGermanVoice?.lang || 'de-DE';
+        utter.volume = 1.0;
         utter.rate = this.isSlowMotion() ? 0.55 : 0.9;
         utter.pitch = 1.0;
+        this.activeUtterance = utter;
+        utter.onend = () => {
+          if (this.activeUtterance === utter) {
+            this.activeUtterance = null;
+          }
+        };
+        utter.onerror = () => {
+          if (this.activeUtterance === utter) {
+            this.activeUtterance = null;
+          }
+        };
         window.speechSynthesis.speak(utter);
       } catch {
-        this.synthesizePhonemeSound(phoneme, dur);
+        this.synthesizePhonemeSound(phoneme, dur, sessionId);
       }
     } else {
-      this.synthesizePhonemeSound(phoneme, dur);
+      this.synthesizePhonemeSound(phoneme, dur, sessionId);
     }
   }
 
-  private synthesizePhonemeSound(phoneme: GermanPhoneme, durationSec: number): void {
+  private synthesizePhonemeSound(
+    phoneme: GermanPhoneme,
+    durationSec: number,
+    sessionId = this.playSessionId
+  ): void {
     if (typeof window === 'undefined') {
       return;
     }
@@ -745,9 +898,29 @@ export class AudioSyncService {
       if (!ctx) {
         return;
       }
-      if (ctx.state === 'suspended') {
-        void ctx.resume();
+      if (ctx.state !== 'running') {
+        void ctx
+          .resume()
+          .then(() => {
+            if (sessionId === this.playSessionId && this.isPlaying()) {
+              this.renderSynthesizedPhoneme(ctx, phoneme, durationSec);
+            }
+          })
+          .catch(() => {});
+        return;
       }
+      this.renderSynthesizedPhoneme(ctx, phoneme, durationSec);
+    } catch {
+      // Bỏ qua nếu trình duyệt chặn tự động phát trước tương tác
+    }
+  }
+
+  private renderSynthesizedPhoneme(
+    ctx: AudioContext,
+    phoneme: GermanPhoneme,
+    durationSec: number
+  ): void {
+    try {
 
       const now = ctx.currentTime;
       const profile = phoneme.acousticProfile;
