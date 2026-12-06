@@ -19,11 +19,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/b/',
     comparisonNote:
       'Âm /p/ có vị trí mím hai môi giống hệt /b/, nhưng dây thanh mở rộng vô thanh và khi mở môi tạo luồng bật hơi mạnh [pʰ] làm tờ giấy bay rõ.',
-    phonemeAudioPath: 'assets/audio/phonemes/p_voiceless.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/p_voiceless.mp3',
     exampleWords: [
-      { word: 'Pass', ipa: '[pʰas]', meaning: 'hộ chiếu', audioPath: 'assets/audio/words/pass.ogg', timeRange: [0.05, 0.28], highlightedGrapheme: 'P' },
-      { word: 'Papa', ipa: '[ˈpʰaːpa]', meaning: 'bố, ba', audioPath: 'assets/audio/words/papa.ogg', timeRange: [0.05, 0.24], highlightedGrapheme: 'P' },
-      { word: 'Suppe', ipa: '[ˈzʊpə]', meaning: 'món súp', audioPath: 'assets/audio/words/suppe.ogg', timeRange: [0.24, 0.44], highlightedGrapheme: 'pp' }
+      { word: 'Pass', ipa: '[pʰas]', meaning: 'hộ chiếu', audioPath: '', timeRange: [0.05, 0.28], highlightedGrapheme: 'P' },
+      { word: 'Papa', ipa: '[ˈpʰaːpa]', meaning: 'bố, ba', audioPath: '', timeRange: [0.05, 0.24], highlightedGrapheme: 'P' },
+      { word: 'Suppe', ipa: '[ˈzʊpə]', meaning: 'món súp', audioPath: '', timeRange: [0.24, 0.44], highlightedGrapheme: 'pp' }
     ],
     articulationSteps: [
       'Bước 1 (Mím chặt hai môi): Ép kín hai môi vào nhau, đồng thời nâng ngạc mềm đóng đường mũi để nén áp suất hơi trong miệng.',
@@ -68,11 +68,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/p/',
     comparisonNote:
       'Âm /b/ mím hai môi giống /p/, nhưng dây thanh khép rung ngay trong lúc môi còn đóng và khi mở ra KHÔNG có luồng bật hơi mạnh.',
-    phonemeAudioPath: 'assets/audio/phonemes/b_voiced.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/b_voiced.mp3',
     exampleWords: [
-      { word: 'Buch', ipa: '[buːx]', meaning: 'quyển sách', audioPath: 'assets/audio/words/buch.ogg', timeRange: [0.05, 0.24], highlightedGrapheme: 'B' },
-      { word: 'Brot', ipa: '[bʁoːt]', meaning: 'bánh mì', audioPath: 'assets/audio/words/brot.ogg', timeRange: [0.05, 0.22], highlightedGrapheme: 'B' },
-      { word: 'abends', ipa: '[ˈaːbn̩t͡s]', meaning: 'vào buổi tối', audioPath: 'assets/audio/words/abends.ogg', timeRange: [0.24, 0.42], highlightedGrapheme: 'b' }
+      { word: 'Buch', ipa: '[buːx]', meaning: 'quyển sách', audioPath: 'assets/audio/words/buch.mp3', timeRange: [0.05, 0.24], highlightedGrapheme: 'B' },
+      { word: 'Brot', ipa: '[bʁoːt]', meaning: 'bánh mì', audioPath: '', timeRange: [0.05, 0.22], highlightedGrapheme: 'B' },
+      { word: 'abends', ipa: '[ˈaːbn̩t͡s]', meaning: 'vào buổi tối', audioPath: '', timeRange: [0.24, 0.42], highlightedGrapheme: 'b' }
     ],
     articulationSteps: [
       'Bước 1 (Khép nhẹ hai môi): Chạm kín môi trên và môi dưới, đóng ngạc mềm.',
@@ -117,11 +117,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/d/',
     comparisonNote:
       'Âm /t/ đặt đầu lưỡi chạm gờ ổ răng trên (alveolar) như /d/, nhưng dây thanh mở vô thanh và bật hơi mạnh [tʰ] ở đầu từ có trọng âm.',
-    phonemeAudioPath: 'assets/audio/phonemes/t_voiceless.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/t_voiceless.mp3',
     exampleWords: [
-      { word: 'Tag', ipa: '[tʰaːk]', meaning: 'ngày, ban ngày', audioPath: 'assets/audio/words/tag.ogg', timeRange: [0.05, 0.26], highlightedGrapheme: 'T' },
-      { word: 'Tisch', ipa: '[tʰɪʃ]', meaning: 'cái bàn', audioPath: 'assets/audio/words/tisch.ogg', timeRange: [0.05, 0.26], highlightedGrapheme: 'T' },
-      { word: 'Mutter', ipa: '[ˈmʊtɐ]', meaning: 'người mẹ', audioPath: 'assets/audio/words/mutter.ogg', timeRange: [0.24, 0.42], highlightedGrapheme: 'tt' }
+      { word: 'Tag', ipa: '[tʰaːk]', meaning: 'ngày, ban ngày', audioPath: '', timeRange: [0.05, 0.26], highlightedGrapheme: 'T' },
+      { word: 'Tisch', ipa: '[tʰɪʃ]', meaning: 'cái bàn', audioPath: '', timeRange: [0.05, 0.26], highlightedGrapheme: 'T' },
+      { word: 'Mutter', ipa: '[ˈmʊtɐ]', meaning: 'người mẹ', audioPath: '', timeRange: [0.24, 0.42], highlightedGrapheme: 'tt' }
     ],
     articulationSteps: [
       'Bước 1 (Chặn kín tại gờ ổ răng trên): Đặt đầu lưỡi ép chặt lên phần lợi cứng ngay sau răng cửa trên (cao hơn chân răng một chút).',
@@ -166,11 +166,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/t/',
     comparisonNote:
       'Âm /d/ đặt đầu lưỡi ở đúng gờ ổ răng giống /t/, nhưng dây thanh rung êm (hữu thanh) và mở ra không bật hơi mạnh.',
-    phonemeAudioPath: 'assets/audio/phonemes/d_voiced.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/d_voiced.mp3',
     exampleWords: [
-      { word: 'Deutsch', ipa: '[dɔʏ̯t͡ʃ]', meaning: 'tiếng Đức', audioPath: 'assets/audio/words/deutsch.ogg', timeRange: [0.04, 0.22], highlightedGrapheme: 'D' },
-      { word: 'danke', ipa: '[ˈdaŋkə]', meaning: 'cảm ơn', audioPath: 'assets/audio/words/danke.ogg', timeRange: [0.04, 0.22], highlightedGrapheme: 'd' },
-      { word: 'Bruder', ipa: '[ˈbʁuːdɐ]', meaning: 'anh / em trai', audioPath: 'assets/audio/words/bruder.ogg', timeRange: [0.3, 0.48], highlightedGrapheme: 'd' }
+      { word: 'Deutsch', ipa: '[dɔʏ̯t͡ʃ]', meaning: 'tiếng Đức', audioPath: 'assets/audio/words/deutsch.mp3', timeRange: [0.04, 0.22], highlightedGrapheme: 'D' },
+      { word: 'danke', ipa: '[ˈdaŋkə]', meaning: 'cảm ơn', audioPath: '', timeRange: [0.04, 0.22], highlightedGrapheme: 'd' },
+      { word: 'Bruder', ipa: '[ˈbʁuːdɐ]', meaning: 'anh / em trai', audioPath: 'assets/audio/words/bruder.mp3', timeRange: [0.3, 0.48], highlightedGrapheme: 'd' }
     ],
     articulationSteps: [
       'Bước 1 (Chạm nhẹ đầu lưỡi vào gờ ổ răng): Đặt đầu lưỡi chạm lên gờ lợi sau răng cửa trên.',
@@ -215,11 +215,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/ɡ/',
     comparisonNote:
       'Âm /k/ nâng phần sau lưỡi chạm kín ngạc mềm giống /ɡ/, nhưng thanh quản mở vô thanh và bật hơi mạnh [kʰ] khi buông lưỡi.',
-    phonemeAudioPath: 'assets/audio/phonemes/k_voiceless.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/k_voiceless.mp3',
     exampleWords: [
-      { word: 'Kind', ipa: '[kʰɪnt]', meaning: 'đứa trẻ', audioPath: 'assets/audio/words/kind.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'K' },
-      { word: 'Kaffee', ipa: '[ˈkʰafe]', meaning: 'cà phê', audioPath: 'assets/audio/words/kaffee.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'K' },
-      { word: 'Musik', ipa: '[muˈziːk]', meaning: 'âm nhạc', audioPath: 'assets/audio/words/musik.ogg', timeRange: [0.42, 0.62], highlightedGrapheme: 'k' }
+      { word: 'Kind', ipa: '[kʰɪnt]', meaning: 'đứa trẻ', audioPath: '', timeRange: [0.04, 0.24], highlightedGrapheme: 'K' },
+      { word: 'Kaffee', ipa: '[ˈkʰafe]', meaning: 'cà phê', audioPath: '', timeRange: [0.04, 0.24], highlightedGrapheme: 'K' },
+      { word: 'Musik', ipa: '[muˈziːk]', meaning: 'âm nhạc', audioPath: '', timeRange: [0.42, 0.62], highlightedGrapheme: 'k' }
     ],
     articulationSteps: [
       'Bước 1 (Hạ đầu lưỡi): Để đầu lưỡi nằm thấp sau răng dưới.',
@@ -264,11 +264,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/k/',
     comparisonNote:
       'Âm /ɡ/ chặn kín tại ngạc mềm giống /k/, nhưng dây thanh quản rung hữu thanh và nhả hơi êm, không bật hơi mạnh.',
-    phonemeAudioPath: 'assets/audio/phonemes/g_voiced.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/g_voiced.mp3',
     exampleWords: [
-      { word: 'gut', ipa: '[ɡuːt]', meaning: 'tốt, giỏi', audioPath: 'assets/audio/words/gut.ogg', timeRange: [0.04, 0.22], highlightedGrapheme: 'g' },
-      { word: 'gehen', ipa: '[ˈɡeːən]', meaning: 'đi', audioPath: 'assets/audio/words/gehen.ogg', timeRange: [0.04, 0.22], highlightedGrapheme: 'g' },
-      { word: 'Auge', ipa: '[ˈaʊ̯ɡə]', meaning: 'đôi mắt', audioPath: 'assets/audio/words/auge.ogg', timeRange: [0.24, 0.42], highlightedGrapheme: 'g' }
+      { word: 'gut', ipa: '[ɡuːt]', meaning: 'tốt, giỏi', audioPath: '', timeRange: [0.04, 0.22], highlightedGrapheme: 'g' },
+      { word: 'gehen', ipa: '[ˈɡeːən]', meaning: 'đi', audioPath: '', timeRange: [0.04, 0.22], highlightedGrapheme: 'g' },
+      { word: 'Auge', ipa: '[ˈaʊ̯ɡə]', meaning: 'đôi mắt', audioPath: '', timeRange: [0.24, 0.42], highlightedGrapheme: 'g' }
     ],
     articulationSteps: [
       'Bước 1 (Chạm nhẹ lưng lưỡi sau lên ngạc mềm): Nâng phần sau lưỡi chạm kín vòm ngạc mềm.',
@@ -313,11 +313,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/h/',
     comparisonNote:
       'Âm /ʔ/ đóng kín hoàn toàn hai dây thanh môn (glottalAperture = 0) rồi bật mở nhẹ trước nguyên âm, ngược với /h/ mở rộng thanh môn hoàn toàn.',
-    phonemeAudioPath: 'assets/audio/phonemes/glottal_stop.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/glottal_stop.mp3',
     exampleWords: [
-      { word: 'Apfel', ipa: '[ˈʔap͡fl̩]', meaning: 'quả táo', audioPath: 'assets/audio/words/apfel.ogg', timeRange: [0.02, 0.18], highlightedGrapheme: 'A' },
-      { word: 'Einheit', ipa: '[ˈʔaɪ̯nhaɪ̯t]', meaning: 'sự thống nhất / đơn vị', audioPath: 'assets/audio/words/einheit.ogg', timeRange: [0.02, 0.18], highlightedGrapheme: 'E' },
-      { word: 'beachten', ipa: '[bəˈʔaxtn̩]', meaning: 'chú ý, để ý', audioPath: 'assets/audio/words/beachten.ogg', timeRange: [0.22, 0.36], highlightedGrapheme: 'a' }
+      { word: 'Apfel', ipa: '[ˈʔap͡fl̩]', meaning: 'quả táo', audioPath: '', timeRange: [0.02, 0.18], highlightedGrapheme: 'A' },
+      { word: 'Einheit', ipa: '[ˈʔaɪ̯nhaɪ̯t]', meaning: 'sự thống nhất / đơn vị', audioPath: '', timeRange: [0.02, 0.18], highlightedGrapheme: 'E' },
+      { word: 'beachten', ipa: '[bəˈʔaxtn̩]', meaning: 'chú ý, để ý', audioPath: '', timeRange: [0.22, 0.36], highlightedGrapheme: 'a' }
     ],
     articulationSteps: [
       'Bước 1 (Khép kín dây thanh trong thanh quản): Nín hơi nhẹ trong 0.05 giây bằng cách đóng sát hai dây thanh môn (tương tự trước khi ho nhẹ).',
@@ -366,11 +366,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/v/',
     comparisonNote:
       'Âm /f/ chạm nhẹ mép răng cửa trên lên môi dưới giống /v/, nhưng dây thanh mở vô thanh và luồng hơi thổi xát mạnh hơn.',
-    phonemeAudioPath: 'assets/audio/phonemes/f_voiceless.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/f_voiceless.mp3',
     exampleWords: [
-      { word: 'Fisch', ipa: '[fɪʃ]', meaning: 'con cá', audioPath: 'assets/audio/words/fisch.ogg', timeRange: [0.05, 0.3], highlightedGrapheme: 'F' },
-      { word: 'Vater', ipa: '[ˈfaːtɐ]', meaning: 'người cha', audioPath: 'assets/audio/words/vater.ogg', timeRange: [0.05, 0.28], highlightedGrapheme: 'V' },
-      { word: 'schlafen', ipa: '[ˈʃlaːfn̩]', meaning: 'ngủ', audioPath: 'assets/audio/words/schlafen.ogg', timeRange: [0.34, 0.56], highlightedGrapheme: 'f' }
+      { word: 'Fisch', ipa: '[fɪʃ]', meaning: 'con cá', audioPath: '', timeRange: [0.05, 0.3], highlightedGrapheme: 'F' },
+      { word: 'Vater', ipa: '[ˈfaːtɐ]', meaning: 'người cha', audioPath: '', timeRange: [0.05, 0.28], highlightedGrapheme: 'V' },
+      { word: 'schlafen', ipa: '[ˈʃlaːfn̩]', meaning: 'ngủ', audioPath: '', timeRange: [0.34, 0.56], highlightedGrapheme: 'f' }
     ],
     articulationSteps: [
       'Bước 1 (Tựa răng trên lên môi dưới): Kéo nhẹ môi dưới vào trong để cạnh răng cửa hàm trên chạm nhẹ lên vành môi dưới.',
@@ -411,11 +411,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/f/',
     comparisonNote:
       'Âm /v/ giữ vị trí răng trên chạm môi dưới giống /f/, nhưng BẬT RUNG dây thanh quản liên tục (tương ứng chữ "w" tiếng Đức).',
-    phonemeAudioPath: 'assets/audio/phonemes/v_voiced.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/v_voiced.mp3',
     exampleWords: [
-      { word: 'Wasser', ipa: '[ˈvasɐ]', meaning: 'nước', audioPath: 'assets/audio/words/wasser.ogg', timeRange: [0.05, 0.28], highlightedGrapheme: 'W' },
-      { word: 'Welt', ipa: '[vɛlt]', meaning: 'thế giới', audioPath: 'assets/audio/words/welt.ogg', timeRange: [0.05, 0.28], highlightedGrapheme: 'W' },
-      { word: 'Vase', ipa: '[ˈvaːzə]', meaning: 'lọ hoa', audioPath: 'assets/audio/words/vase.ogg', timeRange: [0.05, 0.28], highlightedGrapheme: 'V' }
+      { word: 'Wasser', ipa: '[ˈvasɐ]', meaning: 'nước', audioPath: '', timeRange: [0.05, 0.28], highlightedGrapheme: 'W' },
+      { word: 'Welt', ipa: '[vɛlt]', meaning: 'thế giới', audioPath: '', timeRange: [0.05, 0.28], highlightedGrapheme: 'W' },
+      { word: 'Vase', ipa: '[ˈvaːzə]', meaning: 'lọ hoa', audioPath: '', timeRange: [0.05, 0.28], highlightedGrapheme: 'V' }
     ],
     articulationSteps: [
       'Bước 1 (Đặt răng trên lên môi dưới): Chạm nhẹ cạnh răng cửa trên lên mặt trong môi dưới.',
@@ -456,11 +456,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/z/',
     comparisonNote:
       'Âm /s/ tạo rãnh hẹp ở ổ răng trên giống hệt /z/, nhưng thanh môn mở vô thanh tạo tiếng xì "x..." sắc nét hơn.',
-    phonemeAudioPath: 'assets/audio/phonemes/s_voiceless.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/s_voiceless.mp3',
     exampleWords: [
-      { word: 'Straße', ipa: '[ˈʃtʁaːsə]', meaning: 'con đường', audioPath: 'assets/audio/words/strasse.ogg', timeRange: [0.36, 0.56], highlightedGrapheme: 'ß' },
-      { word: 'Eis', ipa: '[aɪ̯s]', meaning: 'kem / băng đá', audioPath: 'assets/audio/words/eis.ogg', timeRange: [0.32, 0.56], highlightedGrapheme: 's' },
-      { word: 'essen', ipa: '[ˈɛsn̩]', meaning: 'ăn', audioPath: 'assets/audio/words/essen.ogg', timeRange: [0.18, 0.4], highlightedGrapheme: 'ss' }
+      { word: 'Straße', ipa: '[ˈʃtʁaːsə]', meaning: 'con đường', audioPath: '', timeRange: [0.36, 0.56], highlightedGrapheme: 'ß' },
+      { word: 'Eis', ipa: '[aɪ̯s]', meaning: 'kem / băng đá', audioPath: '', timeRange: [0.32, 0.56], highlightedGrapheme: 's' },
+      { word: 'essen', ipa: '[ˈɛsn̩]', meaning: 'ăn', audioPath: '', timeRange: [0.18, 0.4], highlightedGrapheme: 'ss' }
     ],
     articulationSteps: [
       'Bước 1 (Tạo rãnh nhỏ ở đầu lưỡi): Nâng phiến lưỡi sát gờ lợi trên ngay sau răng cửa trên, giữ một rãnh nhỏ ở chính giữa.',
@@ -501,11 +501,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/s/',
     comparisonNote:
       'Vị trí lưỡi giống hệt /s/, nhưng dây thanh rung liên tục như tiếng ong vo ve — là cách đọc chuẩn của chữ "s" đứng trước nguyên âm (như "Sonne", "reisen").',
-    phonemeAudioPath: 'assets/audio/phonemes/z_voiced.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/z_voiced.mp3',
     exampleWords: [
-      { word: 'Sonne', ipa: '[ˈzɔnə]', meaning: 'mặt trời', audioPath: 'assets/audio/words/sonne.ogg', timeRange: [0.05, 0.28], highlightedGrapheme: 'S' },
-      { word: 'reisen', ipa: '[ˈʁaɪ̯zn̩]', meaning: 'đi du lịch', audioPath: 'assets/audio/words/reisen.ogg', timeRange: [0.34, 0.54], highlightedGrapheme: 's' },
-      { word: 'Musik', ipa: '[muˈziːk]', meaning: 'âm nhạc', audioPath: 'assets/audio/words/musik.ogg', timeRange: [0.22, 0.4], highlightedGrapheme: 's' }
+      { word: 'Sonne', ipa: '[ˈzɔnə]', meaning: 'mặt trời', audioPath: '', timeRange: [0.05, 0.28], highlightedGrapheme: 'S' },
+      { word: 'reisen', ipa: '[ˈʁaɪ̯zn̩]', meaning: 'đi du lịch', audioPath: 'assets/audio/words/reisen.mp3', timeRange: [0.34, 0.54], highlightedGrapheme: 's' },
+      { word: 'Musik', ipa: '[muˈziːk]', meaning: 'âm nhạc', audioPath: '', timeRange: [0.22, 0.4], highlightedGrapheme: 's' }
     ],
     articulationSteps: [
       'Bước 1 (Đặt lưỡi như âm /s/): Nâng nhẹ đầu lưỡi sát gờ lợi trên với rãnh hẹp ở giữa.',
@@ -546,11 +546,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/ç/',
     comparisonNote:
       'Khác với /ç/ (đầu lưỡi hạ thấp, môi dẹt), âm /ʃ/ vồng phiến lưỡi lên vùng sau ổ răng ĐỒNG THỜI chu tròn hai môi mạnh về phía trước.',
-    phonemeAudioPath: 'assets/audio/phonemes/sch_voiceless.ogg',
+    phonemeAudioPath: '',
     exampleWords: [
-      { word: 'Schule', ipa: '[ˈʃuːlə]', meaning: 'trường học', audioPath: 'assets/audio/words/schule.ogg', timeRange: [0.05, 0.3], highlightedGrapheme: 'Sch' },
-      { word: 'Tisch', ipa: '[tʰɪʃ]', meaning: 'cái bàn', audioPath: 'assets/audio/words/tisch.ogg', timeRange: [0.34, 0.6], highlightedGrapheme: 'sch' },
-      { word: 'Stadt', ipa: '[ʃtat]', meaning: 'thành phố', audioPath: 'assets/audio/words/stadt.ogg', timeRange: [0.05, 0.28], highlightedGrapheme: 'St' }
+      { word: 'Schule', ipa: '[ˈʃuːlə]', meaning: 'trường học', audioPath: '', timeRange: [0.05, 0.3], highlightedGrapheme: 'Sch' },
+      { word: 'Tisch', ipa: '[tʰɪʃ]', meaning: 'cái bàn', audioPath: '', timeRange: [0.34, 0.6], highlightedGrapheme: 'sch' },
+      { word: 'Stadt', ipa: '[ʃtat]', meaning: 'thành phố', audioPath: '', timeRange: [0.05, 0.28], highlightedGrapheme: 'St' }
     ],
     articulationSteps: [
       'Bước 1 (Chu tròn hai môi nhô ra trước): Đưa hai môi về phía trước thành loa tròn như khi ra hiệu "suỵt!".',
@@ -591,11 +591,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/ʃ/',
     comparisonNote:
       'Âm /ʒ/ có khẩu hình chu môi và vị trí lưỡi giống hệt /ʃ/, nhưng dây thanh quản rung hữu thanh (tương ứng /ʒ/ trong "Garage", "Journalist").',
-    phonemeAudioPath: 'assets/audio/phonemes/zh_voiced.ogg',
+    phonemeAudioPath: '',
     exampleWords: [
-      { word: 'Garage', ipa: '[ɡaˈʁaːʒə]', meaning: 'nhà để xe (ga-ra)', audioPath: 'assets/audio/words/garage.ogg', timeRange: [0.42, 0.62], highlightedGrapheme: 'g' },
-      { word: 'Journalist', ipa: '[ʒʊʁnaˈlɪst]', meaning: 'nhà báo', audioPath: 'assets/audio/words/journalist.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'J' },
-      { word: 'Orange', ipa: '[oˈʁɑ̃ːʒə]', meaning: 'quả cam', audioPath: 'assets/audio/words/orange.ogg', timeRange: [0.4, 0.6], highlightedGrapheme: 'g' }
+      { word: 'Garage', ipa: '[ɡaˈʁaːʒə]', meaning: 'nhà để xe (ga-ra)', audioPath: '', timeRange: [0.42, 0.62], highlightedGrapheme: 'g' },
+      { word: 'Journalist', ipa: '[ʒʊʁnaˈlɪst]', meaning: 'nhà báo', audioPath: 'assets/audio/words/journalist.mp3', timeRange: [0.04, 0.24], highlightedGrapheme: 'J' },
+      { word: 'Orange', ipa: '[oˈʁɑ̃ːʒə]', meaning: 'quả cam', audioPath: '', timeRange: [0.4, 0.6], highlightedGrapheme: 'g' }
     ],
     articulationSteps: [
       'Bước 1 (Đặt khẩu hình như /ʃ/): Chu tròn hai môi nhô nhẹ về trước, nâng phiến lưỡi về vùng sau ổ răng.',
@@ -636,11 +636,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/x/',
     comparisonNote:
       'So với âm /x/ (Ach-Laut nâng cuống lưỡi ở ngạc mềm phía sau), âm /ç/ (Ich-Laut) đẩy toàn bộ phần trước và giữa lưỡi vồng cao sát ngạc cứng phía trước.',
-    phonemeAudioPath: 'assets/audio/phonemes/ch_ich.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/ch_ich.mp3',
     exampleWords: [
-      { word: 'ich', ipa: '[ɪç]', meaning: 'tôi (đại từ nhân xưng)', audioPath: 'assets/audio/words/ich.ogg', timeRange: [0.18, 0.56], highlightedGrapheme: 'ch' },
-      { word: 'Milch', ipa: '[mɪlç]', meaning: 'sữa', audioPath: 'assets/audio/words/milch.ogg', timeRange: [0.28, 0.65], highlightedGrapheme: 'ch' },
-      { word: 'lächeln', ipa: '[ˈlɛçl̩n]', meaning: 'mỉm cười', audioPath: 'assets/audio/words/laecheln.ogg', timeRange: [0.18, 0.46], highlightedGrapheme: 'ch' }
+      { word: 'ich', ipa: '[ɪç]', meaning: 'tôi (đại từ nhân xưng)', audioPath: 'assets/audio/words/ich.mp3', timeRange: [0.18, 0.56], highlightedGrapheme: 'ch' },
+      { word: 'Milch', ipa: '[mɪlç]', meaning: 'sữa', audioPath: 'assets/audio/words/milch.mp3', timeRange: [0.28, 0.65], highlightedGrapheme: 'ch' },
+      { word: 'lächeln', ipa: '[ˈlɛçl̩n]', meaning: 'mỉm cười', audioPath: 'assets/audio/words/laecheln.mp3', timeRange: [0.18, 0.46], highlightedGrapheme: 'ch' }
     ],
     articulationSteps: [
       'Bước 1 (Neo đầu lưỡi dưới răng cửa dưới): Giữ đầu lưỡi nằm thấp chạm nhẹ mặt sau răng cửa hàm dưới, không cong đầu lưỡi lên.',
@@ -681,11 +681,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/ç/',
     comparisonNote:
       'Ngược với /ç/ (nâng lưỡi ở ngạc cứng phía trước), âm /x/ rút lưỡi về phía sau và nâng phần sau lưỡi áp sát ngạc mềm (velum).',
-    phonemeAudioPath: 'assets/audio/phonemes/ch_ach.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/ch_ach.mp3',
     exampleWords: [
-      { word: 'Buch', ipa: '[buːx]', meaning: 'quyển sách', audioPath: 'assets/audio/words/buch.ogg', timeRange: [0.26, 0.66], highlightedGrapheme: 'ch' },
-      { word: 'machen', ipa: '[ˈmaxən]', meaning: 'làm, thực hiện', audioPath: 'assets/audio/words/machen.ogg', timeRange: [0.18, 0.48], highlightedGrapheme: 'ch' },
-      { word: 'Nacht', ipa: '[naxt]', meaning: 'ban đêm', audioPath: 'assets/audio/words/nacht.ogg', timeRange: [0.16, 0.46], highlightedGrapheme: 'ch' }
+      { word: 'Buch', ipa: '[buːx]', meaning: 'quyển sách', audioPath: 'assets/audio/words/buch.mp3', timeRange: [0.26, 0.66], highlightedGrapheme: 'ch' },
+      { word: 'machen', ipa: '[ˈmaxən]', meaning: 'làm, thực hiện', audioPath: 'assets/audio/words/machen.mp3', timeRange: [0.18, 0.48], highlightedGrapheme: 'ch' },
+      { word: 'Nacht', ipa: '[naxt]', meaning: 'ban đêm', audioPath: 'assets/audio/words/nacht.mp3', timeRange: [0.16, 0.46], highlightedGrapheme: 'ch' }
     ],
     articulationSteps: [
       'Bước 1 (Thả thấp đầu lưỡi): Kéo nhẹ đầu lưỡi lùi về phía sàn miệng dưới.',
@@ -726,11 +726,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/x/',
     comparisonNote:
       'So với /x/ (vô thanh ở ngạc mềm), âm /ʁ/ lùi gốc lưỡi sâu hơn về sát lưỡi gà (uvula) đồng thời BẬT RUNG dây thanh quản.',
-    phonemeAudioPath: 'assets/audio/phonemes/r_uvular.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/r_uvular.mp3',
     exampleWords: [
-      { word: 'rot', ipa: '[ʁoːt]', meaning: 'màu đỏ', audioPath: 'assets/audio/words/rot.ogg', timeRange: [0.04, 0.36], highlightedGrapheme: 'r' },
-      { word: 'reisen', ipa: '[ˈʁaɪ̯zn̩]', meaning: 'đi du lịch, hành trình', audioPath: 'assets/audio/words/reisen.ogg', timeRange: [0.04, 0.34], highlightedGrapheme: 'r' },
-      { word: 'Bruder', ipa: '[ˈbʁuːdɐ]', meaning: 'anh / em trai', audioPath: 'assets/audio/words/bruder.ogg', timeRange: [0.12, 0.38], highlightedGrapheme: 'r' }
+      { word: 'rot', ipa: '[ʁoːt]', meaning: 'màu đỏ', audioPath: 'assets/audio/words/rot.mp3', timeRange: [0.04, 0.36], highlightedGrapheme: 'r' },
+      { word: 'reisen', ipa: '[ˈʁaɪ̯zn̩]', meaning: 'đi du lịch, hành trình', audioPath: 'assets/audio/words/reisen.mp3', timeRange: [0.04, 0.34], highlightedGrapheme: 'r' },
+      { word: 'Bruder', ipa: '[ˈbʁuːdɐ]', meaning: 'anh / em trai', audioPath: 'assets/audio/words/bruder.mp3', timeRange: [0.12, 0.38], highlightedGrapheme: 'r' }
     ],
     articulationSteps: [
       'Bước 1 (Giữ đầu lưỡi nằm yên phía dưới): Đầu lưỡi chạm nhẹ răng cửa dưới, tuyệt đối không cong đầu lưỡi lên vòm miệng.',
@@ -771,11 +771,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/ʔ/',
     comparisonNote:
       'Âm /h/ mở rộng thanh môn hoàn toàn để luồng hơi ma sát từ cổ họng thoát tự do ra ngoài, đối lập với /ʔ/ đóng kín thanh môn.',
-    phonemeAudioPath: 'assets/audio/phonemes/h_glottal.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/h_glottal.mp3',
     exampleWords: [
-      { word: 'Haus', ipa: '[haʊ̯s]', meaning: 'ngôi nhà', audioPath: 'assets/audio/words/haus.ogg', timeRange: [0.04, 0.22], highlightedGrapheme: 'H' },
-      { word: 'heute', ipa: '[ˈhɔʏ̯tə]', meaning: 'hôm nay', audioPath: 'assets/audio/words/heute.ogg', timeRange: [0.04, 0.22], highlightedGrapheme: 'h' },
-      { word: 'Hand', ipa: '[hant]', meaning: 'bàn tay', audioPath: 'assets/audio/words/hand.ogg', timeRange: [0.04, 0.22], highlightedGrapheme: 'H' }
+      { word: 'Haus', ipa: '[haʊ̯s]', meaning: 'ngôi nhà', audioPath: '', timeRange: [0.04, 0.22], highlightedGrapheme: 'H' },
+      { word: 'heute', ipa: '[ˈhɔʏ̯tə]', meaning: 'hôm nay', audioPath: 'assets/audio/words/heute.mp3', timeRange: [0.04, 0.22], highlightedGrapheme: 'h' },
+      { word: 'Hand', ipa: '[hant]', meaning: 'bàn tay', audioPath: '', timeRange: [0.04, 0.22], highlightedGrapheme: 'H' }
     ],
     articulationSteps: [
       'Bước 1 (Đặt sẵn khoang miệng theo nguyên âm sau): Môi và lưỡi chuẩn bị tư thế cho nguyên âm kế tiếp.',
@@ -819,11 +819,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/f/',
     comparisonNote:
       'Âm tắc-xát /p͡f/ diễn ra qua 2 pha liên hoàn: pha đầu (30%–50%) mím chặt hai môi như /p/, sau đó (50%–75%) bật trực tiếp sang khe xát răng-môi /f/ thay vì mở hẳn.',
-    phonemeAudioPath: 'assets/audio/phonemes/pf_affricate.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/pf_affricate.mp3',
     exampleWords: [
-      { word: 'Pferd', ipa: '[p͡feːɐ̯t]', meaning: 'con ngựa', audioPath: 'assets/audio/words/pferd.ogg', timeRange: [0.04, 0.28], highlightedGrapheme: 'Pf' },
-      { word: 'Apfel', ipa: '[ˈʔap͡fl̩]', meaning: 'quả táo', audioPath: 'assets/audio/words/apfel.ogg', timeRange: [0.22, 0.44], highlightedGrapheme: 'pf' },
-      { word: 'Kopf', ipa: '[kɔp͡f]', meaning: 'cái đầu', audioPath: 'assets/audio/words/kopf.ogg', timeRange: [0.34, 0.56], highlightedGrapheme: 'pf' }
+      { word: 'Pferd', ipa: '[p͡feːɐ̯t]', meaning: 'con ngựa', audioPath: '', timeRange: [0.04, 0.28], highlightedGrapheme: 'Pf' },
+      { word: 'Apfel', ipa: '[ˈʔap͡fl̩]', meaning: 'quả táo', audioPath: '', timeRange: [0.22, 0.44], highlightedGrapheme: 'pf' },
+      { word: 'Kopf', ipa: '[kɔp͡f]', meaning: 'cái đầu', audioPath: '', timeRange: [0.34, 0.56], highlightedGrapheme: 'pf' }
     ],
     articulationSteps: [
       'Bước 1 (Pha 1 — Mím kín hai môi như /p/): Chạm chặt môi trên và môi dưới để tích áp suất khí.',
@@ -868,11 +868,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/s/',
     comparisonNote:
       'Âm /t͡s/ (chữ "z" tiếng Đức) bắt đầu bằng pha chặn tắc đầu lưỡi /t/ (30%–50%) rồi lập tức mở khe hẹp thành âm xát /s/ sắc bén (50%–75%).',
-    phonemeAudioPath: 'assets/audio/phonemes/ts_affricate.ogg',
+    phonemeAudioPath: '',
     exampleWords: [
-      { word: 'Zeit', ipa: '[t͡saɪ̯t]', meaning: 'thời gian', audioPath: 'assets/audio/words/zeit.ogg', timeRange: [0.04, 0.28], highlightedGrapheme: 'Z' },
-      { word: 'Zug', ipa: '[t͡suːk]', meaning: 'tàu hỏa', audioPath: 'assets/audio/words/zug.ogg', timeRange: [0.04, 0.28], highlightedGrapheme: 'Z' },
-      { word: 'Katze', ipa: '[ˈkʰat͡sə]', meaning: 'con mèo', audioPath: 'assets/audio/words/katze.ogg', timeRange: [0.24, 0.46], highlightedGrapheme: 'tz' }
+      { word: 'Zeit', ipa: '[t͡saɪ̯t]', meaning: 'thời gian', audioPath: 'assets/audio/words/zeit.mp3', timeRange: [0.04, 0.28], highlightedGrapheme: 'Z' },
+      { word: 'Zug', ipa: '[t͡suːk]', meaning: 'tàu hỏa', audioPath: '', timeRange: [0.04, 0.28], highlightedGrapheme: 'Z' },
+      { word: 'Katze', ipa: '[ˈkʰat͡sə]', meaning: 'con mèo', audioPath: '', timeRange: [0.24, 0.46], highlightedGrapheme: 'tz' }
     ],
     articulationSteps: [
       'Bước 1 (Pha 1 — Chặn đầu lưỡi như /t/): Đặt đầu lưỡi ép chặt lên gờ lợi trên ngay sau răng cửa trên.',
@@ -917,11 +917,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/ʃ/',
     comparisonNote:
       'Âm /t͡ʃ/ bắt đầu bằng pha chặn đầu lưỡi ở ổ răng (/t/) rồi chuyển nhanh sang tư thế chu môi – xát sau ổ răng (/ʃ/).',
-    phonemeAudioPath: 'assets/audio/phonemes/tsch_affricate.ogg',
+    phonemeAudioPath: '',
     exampleWords: [
-      { word: 'Deutsch', ipa: '[dɔʏ̯t͡ʃ]', meaning: 'tiếng Đức', audioPath: 'assets/audio/words/deutsch.ogg', timeRange: [0.36, 0.58], highlightedGrapheme: 'tsch' },
-      { word: 'tschüss', ipa: '[t͡ʃʏs]', meaning: 'tạm biệt (thân mật)', audioPath: 'assets/audio/words/tschuess.ogg', timeRange: [0.04, 0.28], highlightedGrapheme: 'tsch' },
-      { word: 'Kutsche', ipa: '[ˈkʊt͡ʃə]', meaning: 'xe ngựa', audioPath: 'assets/audio/words/kutsche.ogg', timeRange: [0.24, 0.46], highlightedGrapheme: 'tsch' }
+      { word: 'Deutsch', ipa: '[dɔʏ̯t͡ʃ]', meaning: 'tiếng Đức', audioPath: 'assets/audio/words/deutsch.mp3', timeRange: [0.36, 0.58], highlightedGrapheme: 'tsch' },
+      { word: 'tschüss', ipa: '[t͡ʃʏs]', meaning: 'tạm biệt (thân mật)', audioPath: '', timeRange: [0.04, 0.28], highlightedGrapheme: 'tsch' },
+      { word: 'Kutsche', ipa: '[ˈkʊt͡ʃə]', meaning: 'xe ngựa', audioPath: '', timeRange: [0.24, 0.46], highlightedGrapheme: 'tsch' }
     ],
     articulationSteps: [
       'Bước 1 (Pha 1 — Chu môi và chặn đầu lưỡi): Chu nhẹ hai môi ra trước đồng thời ép đầu lưỡi lên vùng sau ổ răng trên.',
@@ -970,11 +970,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/b/',
     comparisonNote:
       'Âm /m/ mím hai môi giống hệt /b/, nhưng NGẠC MỀM (velum) hạ thấp xuống mở lối cho luồng hơi hữu thanh thoát lên khoang mũi.',
-    phonemeAudioPath: 'assets/audio/phonemes/m_nasal.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/m_nasal.mp3',
     exampleWords: [
-      { word: 'mein', ipa: '[maɪ̯n]', meaning: 'của tôi', audioPath: 'assets/audio/words/mein.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'm' },
-      { word: 'Mann', ipa: '[man]', meaning: 'người đàn ông', audioPath: 'assets/audio/words/mann.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'M' },
-      { word: 'Name', ipa: '[ˈnaːmə]', meaning: 'tên gọi', audioPath: 'assets/audio/words/name.ogg', timeRange: [0.28, 0.46], highlightedGrapheme: 'm' }
+      { word: 'mein', ipa: '[maɪ̯n]', meaning: 'của tôi', audioPath: 'assets/audio/words/mein.mp3', timeRange: [0.04, 0.24], highlightedGrapheme: 'm' },
+      { word: 'Mann', ipa: '[man]', meaning: 'người đàn ông', audioPath: '', timeRange: [0.04, 0.24], highlightedGrapheme: 'M' },
+      { word: 'Name', ipa: '[ˈnaːmə]', meaning: 'tên gọi', audioPath: '', timeRange: [0.28, 0.46], highlightedGrapheme: 'm' }
     ],
     articulationSteps: [
       'Bước 1 (Khép kín hai môi): Mím nhẹ nhàng môi trên và môi dưới vào nhau chặn lối thoát miệng.',
@@ -1015,11 +1015,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/d/',
     comparisonNote:
       'Âm /n/ đặt đầu lưỡi chạm kín gờ ổ răng trên giống /d/, đồng thời HẠ NGẠC MỀM để luồng khí thoát qua đường mũi thay vì bật qua miệng.',
-    phonemeAudioPath: 'assets/audio/phonemes/n_nasal.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/n_nasal.mp3',
     exampleWords: [
-      { word: 'Nacht', ipa: '[naxt]', meaning: 'ban đêm', audioPath: 'assets/audio/words/nacht.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'N' },
-      { word: 'Name', ipa: '[ˈnaːmə]', meaning: 'tên gọi', audioPath: 'assets/audio/words/name.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'N' },
-      { word: 'Sonne', ipa: '[ˈzɔnə]', meaning: 'mặt trời', audioPath: 'assets/audio/words/sonne.ogg', timeRange: [0.24, 0.42], highlightedGrapheme: 'nn' }
+      { word: 'Nacht', ipa: '[naxt]', meaning: 'ban đêm', audioPath: 'assets/audio/words/nacht.mp3', timeRange: [0.04, 0.24], highlightedGrapheme: 'N' },
+      { word: 'Name', ipa: '[ˈnaːmə]', meaning: 'tên gọi', audioPath: '', timeRange: [0.04, 0.24], highlightedGrapheme: 'N' },
+      { word: 'Sonne', ipa: '[ˈzɔnə]', meaning: 'mặt trời', audioPath: '', timeRange: [0.24, 0.42], highlightedGrapheme: 'nn' }
     ],
     articulationSteps: [
       'Bước 1 (Chạm đầu lưỡi lên gờ ổ răng): Áp đầu lưỡi và rìa lưỡi lên gờ lợi trên chặn lối thoát khí đường miệng.',
@@ -1060,11 +1060,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/n/',
     comparisonNote:
       'Khác với /n/ (chặn bằng đầu lưỡi ở ổ răng), âm /ŋ/ hạ đầu lưỡi xuống và nâng lưng lưỡi sau chạm sát ngạc mềm đang hạ thấp (giống chữ "ng" cuối trong tiếng Việt).',
-    phonemeAudioPath: 'assets/audio/phonemes/ng_nasal.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/ng_nasal.mp3',
     exampleWords: [
-      { word: 'singen', ipa: '[ˈzɪŋən]', meaning: 'hát', audioPath: 'assets/audio/words/singen.ogg', timeRange: [0.22, 0.42], highlightedGrapheme: 'ng' },
-      { word: 'Finger', ipa: '[ˈfɪŋɐ]', meaning: 'ngón tay', audioPath: 'assets/audio/words/finger.ogg', timeRange: [0.22, 0.4], highlightedGrapheme: 'ng' },
-      { word: 'danke', ipa: '[ˈdaŋkə]', meaning: 'cảm ơn', audioPath: 'assets/audio/words/danke.ogg', timeRange: [0.2, 0.36], highlightedGrapheme: 'n' }
+      { word: 'singen', ipa: '[ˈzɪŋən]', meaning: 'hát', audioPath: '', timeRange: [0.22, 0.42], highlightedGrapheme: 'ng' },
+      { word: 'Finger', ipa: '[ˈfɪŋɐ]', meaning: 'ngón tay', audioPath: '', timeRange: [0.22, 0.4], highlightedGrapheme: 'ng' },
+      { word: 'danke', ipa: '[ˈdaŋkə]', meaning: 'cảm ơn', audioPath: '', timeRange: [0.2, 0.36], highlightedGrapheme: 'n' }
     ],
     articulationSteps: [
       'Bước 1 (Hạ đầu lưỡi): Để đầu lưỡi nằm thấp sau răng cửa dưới.',
@@ -1109,11 +1109,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/n/',
     comparisonNote:
       'Âm /l/ chạm đầu lưỡi ở chính giữa gờ ổ răng giống /n/, nhưng NGẠC MỀM đóng đường mũi và HAI BÊN RÌA LƯỠI hạ xuống cho luồng hơi rẽ sang hai bên thoát ra miệng.',
-    phonemeAudioPath: 'assets/audio/phonemes/l_lateral.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/l_lateral.mp3',
     exampleWords: [
-      { word: 'Liebe', ipa: '[ˈliːbə]', meaning: 'tình yêu', audioPath: 'assets/audio/words/liebe.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'L' },
-      { word: 'lächeln', ipa: '[ˈlɛçl̩n]', meaning: 'mỉm cười', audioPath: 'assets/audio/words/laecheln.ogg', timeRange: [0.04, 0.22], highlightedGrapheme: 'l' },
-      { word: 'Öl', ipa: '[øːl]', meaning: 'dầu', audioPath: 'assets/audio/words/oel.ogg', timeRange: [0.38, 0.6], highlightedGrapheme: 'l' }
+      { word: 'Liebe', ipa: '[ˈliːbə]', meaning: 'tình yêu', audioPath: '', timeRange: [0.04, 0.24], highlightedGrapheme: 'L' },
+      { word: 'lächeln', ipa: '[ˈlɛçl̩n]', meaning: 'mỉm cười', audioPath: 'assets/audio/words/laecheln.mp3', timeRange: [0.04, 0.22], highlightedGrapheme: 'l' },
+      { word: 'Öl', ipa: '[øːl]', meaning: 'dầu', audioPath: 'assets/audio/words/oel.mp3', timeRange: [0.38, 0.6], highlightedGrapheme: 'l' }
     ],
     articulationSteps: [
       'Bước 1 (Chạm điểm chính giữa đầu lưỡi lên gờ lợi trên): Đặt đầu lưỡi gọn vào chính giữa gờ ổ răng trên.',
@@ -1154,11 +1154,11 @@ export const GERMAN_CONSONANTS_DATA: GermanPhoneme[] = [
     comparedWith: '/ç/',
     comparisonNote:
       'Âm /j/ đặt lưỡi vồng cao sát ngạc cứng gần giống /ç/ (Ich-Laut), nhưng khe hở hơi rộng hơn một chút và DÂY THANH RUNG HỮU THANH.',
-    phonemeAudioPath: 'assets/audio/phonemes/j_palatal.ogg',
+    phonemeAudioPath: 'assets/audio/phonemes/j_palatal.mp3',
     exampleWords: [
-      { word: 'ja', ipa: '[jaː]', meaning: 'vâng, có', audioPath: 'assets/audio/words/ja.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'j' },
-      { word: 'Jahr', ipa: '[jaːɐ̯]', meaning: 'năm (thời gian)', audioPath: 'assets/audio/words/jahr.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'J' },
-      { word: 'jung', ipa: '[jʊŋ]', meaning: 'trẻ tuổi', audioPath: 'assets/audio/words/jung.ogg', timeRange: [0.04, 0.24], highlightedGrapheme: 'j' }
+      { word: 'ja', ipa: '[jaː]', meaning: 'vâng, có', audioPath: '', timeRange: [0.04, 0.24], highlightedGrapheme: 'j' },
+      { word: 'Jahr', ipa: '[jaːɐ̯]', meaning: 'năm (thời gian)', audioPath: '', timeRange: [0.04, 0.24], highlightedGrapheme: 'J' },
+      { word: 'jung', ipa: '[jʊŋ]', meaning: 'trẻ tuổi', audioPath: '', timeRange: [0.04, 0.24], highlightedGrapheme: 'j' }
     ],
     articulationSteps: [
       'Bước 1 (Neo đầu lưỡi sau răng dưới): Đặt đầu lưỡi tựa nhẹ sau răng cửa dưới giống vị trí âm /iː/.',

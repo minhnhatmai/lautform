@@ -407,7 +407,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
         'Mã nguồn Lautform được phát hành công khai theo giấy phép MIT trên GitHub. Giáo viên, sinh viên và cộng đồng học tiếng Đức có thể sử dụng miễn phí, nhúng vào bài giảng hoặc gửi link trực tiếp tới từng âm IPA.',
       attributionTitle: 'Bản quyền Âm thanh & Ghi công Nguồn mở',
       attributionDesc:
-        'Các bản thu âm phát âm chuẩn IPA và từ vựng tiếng Đức (.ogg) được trích xuất từ kho dữ liệu mở Wikimedia Commons theo giấy phép Creative Commons (CC BY-SA 3.0 / 4.0 & GFDL). Các âm chưa có bản thu hoặc chạy ngoại tuyến được tổng hợp tự động bằng bộ Formant Web Audio API.',
+        'Các bản thu âm phát âm chuẩn IPA và từ vựng tiếng Đức (.mp3) được trích xuất từ kho dữ liệu mở Wikimedia Commons theo giấy phép Creative Commons (CC BY-SA 3.0 / 4.0 & GFDL). Các âm chưa có bản thu hoặc chạy ngoại tuyến được tổng hợp tự động bằng bộ Formant Web Audio API.',
       contributeTitle: 'Cách bạn có thể đóng góp cho Lautform',
       contributeSteps: [
         {
@@ -672,7 +672,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
         'Der Quellcode von Lautform steht unter der freien MIT-Lizenz. Lehrkräfte, Studierende und Deutschlernende weltweit können das Tool kostenlos nutzen, im Unterricht einsetzen und Deep-Links zu jedem einzelnen IPA-Laut teilen.',
       attributionTitle: 'Audio-Lizenzen & Quellenangaben',
       attributionDesc:
-        'Die deutschen Wort- und IPA-Aufnahmen (.ogg) stammen aus den offenen Beständen von Wikimedia Commons (CC BY-SA 3.0 / 4.0 & GFDL). Fehlende Aufnahmen werden dynamisch über den integrierten Web Audio API Formant-Synthesizer erzeugt.',
+        'Die deutschen Wort- und IPA-Aufnahmen (.mp3) stammen aus den offenen Beständen von Wikimedia Commons (CC BY-SA 3.0 / 4.0 & GFDL). Fehlende Aufnahmen werden dynamisch über den integrierten Web Audio API Formant-Synthesizer erzeugt.',
       contributeTitle: 'So kannst du zu Lautform beitragen',
       contributeSteps: [
         {
@@ -940,7 +940,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
         'Lautform source code is open source under the MIT License. Teachers, students, and self-learners can use it freely, embed it in courses, or share direct deep-links to any specific German phoneme.',
       attributionTitle: 'Audio Attribution & Open Data Credits',
       attributionDesc:
-        'German IPA and word pronunciation recordings (.ogg) are sourced from Wikimedia Commons under Creative Commons licenses (CC BY-SA 3.0 / 4.0 & GFDL). Sounds without a local recording automatically use the built-in Web Audio API formant synthesizer and German SpeechSynthesis.',
+        'German IPA and word pronunciation recordings (.mp3) are sourced from Wikimedia Commons under Creative Commons licenses (CC BY-SA 3.0 / 4.0 & GFDL). Sounds without a local recording automatically use the built-in Web Audio API formant synthesizer and German SpeechSynthesis.',
       contributeTitle: 'How to Contribute to Lautform',
       contributeSteps: [
         {

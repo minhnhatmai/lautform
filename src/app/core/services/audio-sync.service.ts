@@ -146,9 +146,24 @@ export class AudioSyncService {
   private forceIsolatedAudio = false;
   private audioElement: HTMLAudioElement | null = null;
   private audioCtx: AudioContext | null = null;
+  private activeBufferSource: AudioBufferSourceNode | null = null;
+  private playSessionId = 0;
+  private idlePreloadStarted = false;
+  private preferredGermanVoice: SpeechSynthesisVoice | null = null;
+
+  private readonly rawBytesCache = new Map<string, ArrayBuffer>();
+  private readonly decodedBufferCache = new Map<string, AudioBuffer>();
+  private readonly blobUrlCache = new Map<string, string>();
+  private readonly inFlightFetches = new Map<string, Promise<boolean>>();
+  private readonly failedUrls = new Set<string>();
 
   constructor() {
-    // Khi người dùng đổi sang âm vị khác, dừng phát và đưa thanh trượt về 50% (giữa vùng Target 30%-70%)
+    if (typeof window !== 'undefined') {
+      this.initGermanVoice();
+      this.scheduleIdlePhonemePreload();
+    }
+
+    // Khi người dùng đổi sang âm vị khác, dừng phát, đưa thanh trượt về 50% và nạp trước âm thanh của âm vị này
     effect(
       () => {
         const phoneme = this.phonemeData.selectedPhoneme();
@@ -156,6 +171,7 @@ export class AudioSyncService {
           this.lastPhonemeId = phoneme.id;
           this.stopPlayback(false);
           this.progress.set(0.5);
+          this.preloadPhonemeAssets(phoneme);
         }
       },
       { allowSignalWrites: true }
@@ -175,7 +191,12 @@ export class AudioSyncService {
   play(word?: ExampleWord, options?: { isolatedAudio?: boolean }): void {
     const phoneme = this.phonemeData.selectedPhoneme();
     const activeWord = word ?? this.phonemeData.selectedExampleWord();
-    this.forceIsolatedAudio = Boolean(options?.isolatedAudio);
+    const isolated = Boolean(options?.isolatedAudio);
+
+    this.stopActiveAudio();
+    this.cancelRaf();
+    this.forceIsolatedAudio = isolated;
+    const sessionId = ++this.playSessionId;
 
     if (word) {
       this.phonemeData.selectExampleWord(word);
@@ -193,13 +214,45 @@ export class AudioSyncService {
 
     this.progress.set(startProg);
     this.isPlaying.set(true);
+
+    const useIsolated = this.focusOnPhoneme() || isolated;
+    const audioSrc = useIsolated ? phoneme.phonemeAudioPath : activeWord?.audioPath || '';
+    const isSlow = this.isSlowMotion();
+    const isReadyInRam =
+      !audioSrc ||
+      this.failedUrls.has(audioSrc) ||
+      (isSlow ? this.rawBytesCache.has(audioSrc) : this.decodedBufferCache.has(audioSrc));
+
+    if (isReadyInRam) {
+      this.lastTimestamp = performance.now();
+      this.triggerSynchronizedAudio(phoneme, activeWord, isolated, sessionId);
+      this.startRafLoop(sessionId);
+      return;
+    }
+
+    void this.waitBrieflyThenPlay(phoneme, activeWord, isolated, audioSrc, sessionId);
+  }
+
+  private async waitBrieflyThenPlay(
+    phoneme: GermanPhoneme,
+    word: ExampleWord | undefined,
+    isolatedOnly: boolean,
+    audioSrc: string,
+    sessionId: number
+  ): Promise<void> {
+    await Promise.race([this.preloadAudio(audioSrc), this.delay(250)]);
+    if (sessionId !== this.playSessionId || !this.isPlaying()) {
+      return;
+    }
     this.lastTimestamp = performance.now();
+    this.triggerSynchronizedAudio(phoneme, word, isolatedOnly, sessionId);
+    this.startRafLoop(sessionId);
+  }
 
-    this.triggerSynchronizedAudio(phoneme, activeWord, this.forceIsolatedAudio);
-
+  private startRafLoop(sessionId: number): void {
     this.cancelRaf();
     const tick = (now: number) => {
-      if (!this.isPlaying()) {
+      if (!this.isPlaying() || sessionId !== this.playSessionId) {
         return;
       }
       const dt = (now - this.lastTimestamp) / 1000;
@@ -219,7 +272,8 @@ export class AudioSyncService {
           this.triggerSynchronizedAudio(
             this.phonemeData.selectedPhoneme(),
             this.phonemeData.selectedExampleWord(),
-            this.forceIsolatedAudio
+            this.forceIsolatedAudio,
+            sessionId
           );
         } else {
           this.progress.set(endBound);
@@ -308,15 +362,36 @@ export class AudioSyncService {
   }
 
   private stopPlayback(resetProgress: boolean): void {
+    this.playSessionId++;
     this.isPlaying.set(false);
     this.forceIsolatedAudio = false;
     this.cancelRaf();
+    this.stopActiveAudio();
+    if (resetProgress) {
+      this.progress.set(0);
+    }
+  }
+
+  private stopActiveAudio(): void {
+    if (this.activeBufferSource) {
+      try {
+        this.activeBufferSource.stop();
+        this.activeBufferSource.disconnect();
+      } catch {
+        // Bỏ qua nếu nguồn phát đã kết thúc
+      }
+      this.activeBufferSource = null;
+    }
     if (this.audioElement) {
       this.audioElement.pause();
       this.audioElement = null;
     }
-    if (resetProgress) {
-      this.progress.set(0);
+    if (
+      typeof window !== 'undefined' &&
+      'speechSynthesis' in window &&
+      (window.speechSynthesis.speaking || window.speechSynthesis.pending)
+    ) {
+      window.speechSynthesis.cancel();
     }
   }
 
@@ -327,39 +402,303 @@ export class AudioSyncService {
     }
   }
 
+  private getAudioContext(): AudioContext | null {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    if (!this.audioCtx) {
+      const AudioContextClass =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextClass) {
+        return null;
+      }
+      this.audioCtx = new AudioContextClass();
+    }
+    return this.audioCtx;
+  }
+
+  private preloadPhonemeAssets(phoneme: GermanPhoneme): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const urls: string[] = [];
+    if (phoneme.phonemeAudioPath) {
+      urls.push(phoneme.phonemeAudioPath);
+    }
+    for (const word of phoneme.exampleWords.slice(0, 3)) {
+      if (word.audioPath) {
+        urls.push(word.audioPath);
+      }
+    }
+    for (const url of urls) {
+      void this.preloadAudio(url);
+    }
+  }
+
+  private scheduleIdlePhonemePreload(): void {
+    if (typeof window === 'undefined' || this.idlePreloadStarted) {
+      return;
+    }
+    this.idlePreloadStarted = true;
+
+    const conn = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    if (conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g') {
+      return;
+    }
+
+    const startBackgroundPreload = () => {
+      void this.preloadAllPhonemeAudiosInBatches();
+    };
+
+    const winWithIdle = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    };
+    if (typeof winWithIdle.requestIdleCallback === 'function') {
+      winWithIdle.requestIdleCallback(startBackgroundPreload, { timeout: 2500 });
+    } else {
+      window.setTimeout(startBackgroundPreload, 1200);
+    }
+  }
+
+  private async preloadAllPhonemeAudiosInBatches(): Promise<void> {
+    const urls = Array.from(
+      new Set(
+        this.phonemeData
+          .allPhonemes()
+          .map((p) => p.phonemeAudioPath)
+          .filter((url): url is string => Boolean(url))
+      )
+    );
+
+    const batchSize = 3;
+    for (let i = 0; i < urls.length; i += batchSize) {
+      const batch = urls.slice(i, i + batchSize);
+      await Promise.all(batch.map((url) => this.preloadAudio(url)));
+    }
+  }
+
+  private async preloadAudio(url: string): Promise<boolean> {
+    if (typeof window === 'undefined' || !url || this.failedUrls.has(url)) {
+      return false;
+    }
+    if (this.decodedBufferCache.has(url)) {
+      return true;
+    }
+    const existing = this.inFlightFetches.get(url);
+    if (existing) {
+      return existing;
+    }
+
+    const fetchPromise = (async (): Promise<boolean> => {
+      try {
+        let bytes = this.rawBytesCache.get(url);
+        if (!bytes) {
+          const response = await fetch(url, { cache: 'force-cache' });
+          const contentType = response.headers.get('content-type') || '';
+          if (!response.ok || contentType.toLowerCase().includes('text/html')) {
+            this.failedUrls.add(url);
+            return false;
+          }
+          bytes = await response.arrayBuffer();
+          if (bytes.byteLength === 0) {
+            this.failedUrls.add(url);
+            return false;
+          }
+          this.rawBytesCache.set(url, bytes);
+        }
+
+        await this.decodeIntoCache(url, bytes);
+        return true;
+      } catch {
+        this.failedUrls.add(url);
+        return false;
+      } finally {
+        this.inFlightFetches.delete(url);
+      }
+    })();
+
+    this.inFlightFetches.set(url, fetchPromise);
+    return fetchPromise;
+  }
+
+  private async decodeIntoCache(url: string, bytes: ArrayBuffer): Promise<AudioBuffer | null> {
+    const cached = this.decodedBufferCache.get(url);
+    if (cached) {
+      return cached;
+    }
+    const ctx = this.getAudioContext();
+    if (!ctx) {
+      return null;
+    }
+    try {
+      // Truyền bản sao ArrayBuffer vì decodeAudioData tách quyền sở hữu buffer gốc
+      const decoded = await ctx.decodeAudioData(bytes.slice(0));
+      this.decodedBufferCache.set(url, decoded);
+      return decoded;
+    } catch {
+      return null;
+    }
+  }
+
+  private getOrCreateBlobUrl(url: string): string | null {
+    const cachedUrl = this.blobUrlCache.get(url);
+    if (cachedUrl) {
+      return cachedUrl;
+    }
+    const bytes = this.rawBytesCache.get(url);
+    if (!bytes) {
+      return null;
+    }
+    const blobUrl = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+    this.blobUrlCache.set(url, blobUrl);
+    return blobUrl;
+  }
+
+  private delay(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
   private triggerSynchronizedAudio(
     phoneme: GermanPhoneme,
     word?: ExampleWord,
-    isolatedOnly = false
+    isolatedOnly = false,
+    sessionId = this.playSessionId
   ): void {
-    if (typeof window === 'undefined') {
+    if (typeof window === 'undefined' || sessionId !== this.playSessionId) {
       return;
     }
 
     const useIsolated = this.focusOnPhoneme() || isolatedOnly;
     const audioSrc = useIsolated ? phoneme.phonemeAudioPath : word?.audioPath || '';
 
-    if (!audioSrc) {
+    if (!audioSrc || this.failedUrls.has(audioSrc)) {
       this.playFallbackAudio(phoneme, word, isolatedOnly);
       return;
     }
 
-    const rate = this.isSlowMotion() ? 0.5 : 1.0;
+    const isSlow = this.isSlowMotion();
 
+    if (!isSlow) {
+      const buffered = this.decodedBufferCache.get(audioSrc);
+      if (buffered && this.playAudioBuffer(buffered, 1.0)) {
+        return;
+      }
+      const rawBytes = this.rawBytesCache.get(audioSrc);
+      if (rawBytes) {
+        void this.decodeIntoCache(audioSrc, rawBytes).then((decoded) => {
+          if (sessionId !== this.playSessionId || !this.isPlaying()) {
+            return;
+          }
+          if (decoded && this.playAudioBuffer(decoded, 1.0)) {
+            return;
+          }
+          this.playFromBlobOrElement(audioSrc, 1.0, phoneme, word, isolatedOnly, sessionId);
+        });
+        return;
+      }
+    }
+
+    this.playFromBlobOrElement(audioSrc, isSlow ? 0.5 : 1.0, phoneme, word, isolatedOnly, sessionId);
+  }
+
+  private playAudioBuffer(buffer: AudioBuffer, rate: number): boolean {
+    const ctx = this.getAudioContext();
+    if (!ctx) {
+      return false;
+    }
+    try {
+      if (ctx.state === 'suspended') {
+        void ctx.resume();
+      }
+      if (this.activeBufferSource) {
+        try {
+          this.activeBufferSource.stop();
+          this.activeBufferSource.disconnect();
+        } catch {
+          // Bỏ qua nếu đã dừng
+        }
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.playbackRate.value = rate;
+      source.connect(ctx.destination);
+      source.onended = () => {
+        if (this.activeBufferSource === source) {
+          this.activeBufferSource = null;
+        }
+      };
+      this.activeBufferSource = source;
+      source.start(0);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private playFromBlobOrElement(
+    audioSrc: string,
+    rate: number,
+    phoneme: GermanPhoneme,
+    word: ExampleWord | undefined,
+    isolatedOnly: boolean,
+    sessionId: number
+  ): void {
     try {
       if (this.audioElement) {
         this.audioElement.pause();
       }
-      const audio = new Audio(audioSrc);
+      const playableUrl = this.getOrCreateBlobUrl(audioSrc) ?? audioSrc;
+      const audio = new Audio(playableUrl) as HTMLAudioElement & {
+        webkitPreservesPitch?: boolean;
+      };
       audio.playbackRate = rate;
+      audio.preservesPitch = true;
+      audio.webkitPreservesPitch = true;
       this.audioElement = audio;
 
       audio.play().catch(() => {
+        if (sessionId !== this.playSessionId) {
+          return;
+        }
+        const buffered = this.decodedBufferCache.get(audioSrc);
+        if (buffered && this.playAudioBuffer(buffered, rate)) {
+          return;
+        }
         this.playFallbackAudio(phoneme, word, isolatedOnly);
       });
     } catch {
       this.playFallbackAudio(phoneme, word, isolatedOnly);
     }
+  }
+
+  private initGermanVoice(): void {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+    this.selectBestGermanVoice();
+    window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+      this.selectBestGermanVoice();
+    });
+  }
+
+  private selectBestGermanVoice(): void {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || voices.length === 0) {
+      return;
+    }
+    const deVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('de'));
+    this.preferredGermanVoice =
+      deVoices.find((v) => v.localService && v.lang.toLowerCase() === 'de-de') ??
+      deVoices.find((v) => v.localService) ??
+      deVoices.find((v) => v.lang.toLowerCase() === 'de-de') ??
+      deVoices[0] ??
+      null;
   }
 
   private playFallbackAudio(
@@ -375,9 +714,17 @@ export class AudioSyncService {
 
     if ('speechSynthesis' in window) {
       try {
-        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+        if (!this.preferredGermanVoice) {
+          this.selectBestGermanVoice();
+        }
         const utter = new SpeechSynthesisUtterance(word.word);
-        utter.lang = 'de-DE';
+        if (this.preferredGermanVoice) {
+          utter.voice = this.preferredGermanVoice;
+        }
+        utter.lang = this.preferredGermanVoice?.lang || 'de-DE';
         utter.rate = this.isSlowMotion() ? 0.55 : 0.9;
         utter.pitch = 1.0;
         window.speechSynthesis.speak(utter);
@@ -394,15 +741,12 @@ export class AudioSyncService {
       return;
     }
     try {
-      const AudioContextClass =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!this.audioCtx) {
-        this.audioCtx = new AudioContextClass();
+      const ctx = this.getAudioContext();
+      if (!ctx) {
+        return;
       }
-      const ctx = this.audioCtx;
       if (ctx.state === 'suspended') {
-        ctx.resume();
+        void ctx.resume();
       }
 
       const now = ctx.currentTime;
