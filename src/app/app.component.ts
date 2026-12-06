@@ -75,16 +75,17 @@ export type ResponsiveLayoutMode = 'mobile' | 'tablet' | 'desktop';
               <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
                 {{ phonemeService.selectedExampleWord().word }}
               </span>
-              <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400 truncate hidden min-[390px]:inline">
-                {{ phonemeService.selectedExampleWord().ipa }}
-              </span>
             </div>
 
-            <span
-              class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 shrink-0"
+            <svg
+              class="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
             >
-              {{ phonemeService.ui().mobileNav.changeSoundBtn }}
-            </span>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
           </button>
 
           <button
@@ -201,11 +202,11 @@ export type ResponsiveLayoutMode = 'mobile' | 'tablet' | 'desktop';
       <!-- TABLET PORTRAIT (768px–1023px): Left 35% IPA Sidebar + Right 65% Scrollable Visualizer & Guide -->
       @else if (layoutMode() === 'tablet') {
         <main class="flex-1 flex flex-row min-h-0 overflow-hidden">
-          <div class="w-[35%] h-full shrink-0 min-h-0">
+          <div class="w-[30%] min-w-[225px] h-full shrink-0 min-h-0">
             <app-ipa-sidebar />
           </div>
 
-          <div class="w-[65%] h-full overflow-y-auto min-h-0 divide-y divide-slate-200 dark:divide-slate-800">
+          <div class="flex-1 min-w-0 h-full overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800">
             <app-anatomy-viewer [naturalHeight]="true" />
             <app-phoneme-guide [naturalHeight]="true" />
           </div>
@@ -215,15 +216,15 @@ export type ResponsiveLayoutMode = 'mobile' | 'tablet' | 'desktop';
       <!-- DESKTOP / TABLET LANDSCAPE (>= 1024px): 3 Columns (25% - 45% - 30%) -->
       @else {
         <main class="flex-1 flex flex-row min-h-0 overflow-hidden">
-          <div class="w-[25%] h-full shrink-0 min-h-0">
+          <div class="w-[22%] min-w-[235px] max-w-[270px] h-full shrink-0 min-h-0">
             <app-ipa-sidebar />
           </div>
 
-          <div class="w-[45%] h-full shrink-0 min-h-0">
+          <div class="flex-1 h-full min-w-0">
             <app-anatomy-viewer />
           </div>
 
-          <div class="w-[30%] h-full shrink-0 min-h-0">
+          <div class="w-[30%] min-w-[300px] max-w-[380px] h-full shrink-0 min-h-0">
             <app-phoneme-guide />
           </div>
         </main>

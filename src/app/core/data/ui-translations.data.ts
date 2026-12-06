@@ -56,6 +56,7 @@ export interface UiTranslationDictionary {
     tabSagittal: string;
     tabTopDown: string;
     tabLarynx: string;
+    layersBtn: string;
     layerAllLabels: string;
     layerAirflow: string;
     layerPaperTest: string;
@@ -129,8 +130,12 @@ export interface UiTranslationDictionary {
     focusOnSound: string;
     slowMotion: string;
     loop: string;
+    detailsBtn: string;
   };
   guide: {
+    tabWords: string;
+    tabSteps: string;
+    tabMistakes: string;
     spellingBadge: string;
     listenTitle: string;
     compareHeader: string;
@@ -246,7 +251,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       themeLightTitle: 'Chuyển sang giao diện Tối'
     },
     sidebar: {
-      title: 'Bảng 45 Âm Vị IPA Tiếng Đức',
+      title: 'Bảng 45 IPA',
       subtitle: 'Chọn ký hiệu IPA để mô phỏng khẩu hình',
       soundCountUnit: 'âm',
       searchPlaceholder: 'Tìm âm IPA, chữ cái (ü, ö, ch, sch, z) hoặc từ...',
@@ -285,6 +290,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       tabSagittal: 'Mặt bên',
       tabTopDown: 'Từ trên xuống',
       tabLarynx: 'Thanh quản',
+      layersBtn: 'Lớp',
       layerAllLabels: 'Tất cả nhãn',
       layerAirflow: 'Luồng hơi',
       layerPaperTest: 'Thử bằng giấy',
@@ -380,9 +386,13 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       stepForwardTitle: 'Tiến 1 khung hình',
       focusOnSound: 'Tập trung vào âm',
       slowMotion: '🐢 Chậm 0.5x',
-      loop: 'Lặp lại'
+      loop: 'Lặp lại',
+      detailsBtn: 'Chi tiết'
     },
     guide: {
+      tabWords: 'Từ ví dụ',
+      tabSteps: 'Cách phát âm',
+      tabMistakes: 'Lỗi & Mẹo',
       spellingBadge: 'Chữ viết:',
       listenTitle: 'Phát âm vị chuẩn IPA',
       compareHeader: '⇄ Đối chiếu khẩu hình với âm',
@@ -513,7 +523,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       themeLightTitle: 'Zum dunklen Modus wechseln'
     },
     sidebar: {
-      title: 'Vollständige IPA-Tabelle (45 Laute)',
+      title: '45 IPA-Laute',
       subtitle: 'IPA-Symbol wählen zur Artikulationsanalyse',
       soundCountUnit: 'Laute',
       searchPlaceholder: 'IPA, Graphem (ü, ö, sch, z) oder Wort suchen...',
@@ -552,6 +562,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       tabSagittal: 'Sagittalschnitt',
       tabTopDown: 'Gaumenansicht',
       tabLarynx: 'Kehlkopf (Glottis)',
+      layersBtn: 'Ebenen',
       layerAllLabels: 'Beschriftungen',
       layerAirflow: 'Luftstrom',
       layerPaperTest: 'Papiertest',
@@ -645,9 +656,13 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       stepForwardTitle: '1 Bild vor',
       focusOnSound: 'Lautfokus',
       slowMotion: '🐢 Langsam 0.5x',
-      loop: 'Schleife'
+      loop: 'Schleife',
+      detailsBtn: 'Details'
     },
     guide: {
+      tabWords: 'Wörter',
+      tabSteps: 'Anleitung',
+      tabMistakes: 'Tipps',
       spellingBadge: 'Schreibung:',
       listenTitle: 'Isolierten IPA-Laut anhören',
       compareHeader: '⇄ Artikulationsvergleich mit',
@@ -778,7 +793,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       themeLightTitle: 'Switch to Dark Mode'
     },
     sidebar: {
-      title: 'Complete German IPA Chart (45)',
+      title: '45 IPA Sounds',
       subtitle: 'Select an IPA symbol to inspect vocal tract posture',
       soundCountUnit: 'sounds',
       searchPlaceholder: 'Search IPA, spelling (ü, ö, sch, z) or word...',
@@ -817,6 +832,7 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       tabSagittal: 'Sagittal View',
       tabTopDown: 'Top-Down Palate',
       tabLarynx: 'Larynx & Glottis',
+      layersBtn: 'Layers',
       layerAllLabels: 'All Labels',
       layerAirflow: 'Airflow',
       layerPaperTest: 'Paper Test',
@@ -913,9 +929,13 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       stepForwardTitle: 'Step forward 1 frame',
       focusOnSound: 'Focus on Sound',
       slowMotion: '🐢 Slow 0.5x',
-      loop: 'Loop'
+      loop: 'Loop',
+      detailsBtn: 'Details'
     },
     guide: {
+      tabWords: 'Words',
+      tabSteps: 'How to',
+      tabMistakes: 'Tips',
       spellingBadge: 'Spelling:',
       listenTitle: 'Play isolated IPA phoneme',
       compareHeader: '⇄ Articulation Comparison with',

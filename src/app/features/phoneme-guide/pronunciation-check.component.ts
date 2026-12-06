@@ -31,13 +31,8 @@ import { PronunciationCheckMode } from '../../core/models/phoneme.model';
               />
             </svg>
           </div>
-          <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-900 dark:text-white truncate">
-              {{ phonemeService.ui().practice.title }}
-            </div>
-            <div class="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">
-              {{ phonemeService.ui().practice.subtitle }}
-            </div>
+          <div class="text-xs font-bold text-slate-900 dark:text-white truncate">
+            {{ phonemeService.ui().practice.title }}
           </div>
         </div>
 

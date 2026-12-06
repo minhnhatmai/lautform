@@ -19,20 +19,15 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
       "
     >
       <!-- Sidebar Header, Search & Category Filter Tabs -->
-      <div class="p-3.5 border-b dark:border-slate-800/80 border-slate-200 space-y-2.5 shrink-0">
+      <div class="p-3 border-b dark:border-slate-800/80 border-slate-200 space-y-2 shrink-0">
         <div class="flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <h2 class="text-xs font-bold uppercase tracking-wider dark:text-slate-200 text-slate-800 truncate">
-              {{ phonemeService.ui().sidebar.title }}
-            </h2>
-            <p class="text-[11px] dark:text-slate-400 text-slate-500 mt-0.5 truncate">
-              {{ phonemeService.ui().sidebar.subtitle }}
-            </p>
-          </div>
+          <h2 class="text-xs font-bold uppercase tracking-wider dark:text-slate-200 text-slate-800 truncate">
+            {{ phonemeService.ui().sidebar.title }}
+          </h2>
           <span
             class="text-[11px] font-mono px-2 py-0.5 rounded-md dark:bg-slate-800 bg-slate-100 dark:text-slate-300 text-slate-600 shrink-0"
           >
-            {{ phonemeService.filteredPhonemes().length }} {{ phonemeService.ui().sidebar.soundCountUnit }}
+            {{ phonemeService.filteredPhonemes().length }}
           </span>
         </div>
 
@@ -72,81 +67,65 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
           }
         </div>
 
-        <!-- Category Filter Tabs -->
-        <div class="flex flex-wrap items-center gap-1 p-1 rounded-xl dark:bg-slate-950/90 bg-slate-100 border dark:border-slate-800 border-slate-200">
+        <!-- Compact Single-Row Category Filter Tabs -->
+        <div class="flex items-center gap-0.5 p-1 rounded-xl dark:bg-slate-950/90 bg-slate-100 border dark:border-slate-800 border-slate-200">
           <button
             type="button"
             (click)="phonemeService.setCategoryFilter('all')"
-            class="flex-1 basis-auto whitespace-nowrap px-2 py-1.5 sm:py-1 rounded-lg text-[10.5px] font-semibold transition-all"
+            class="flex-auto whitespace-nowrap px-1 xl:px-1.5 py-1.5 sm:py-1 rounded-lg text-[9.5px] xl:text-[10.5px] font-semibold transition-all text-center"
             [ngClass]="
               phonemeService.activeCategoryFilter() === 'all'
                 ? 'bg-rose-600 text-white shadow-sm'
                 : 'dark:text-slate-400 text-slate-600 hover:text-slate-900 dark:hover:text-slate-200'
             "
           >
-            {{ phonemeService.ui().sidebar.filterAll }} ({{ phonemeService.totalCounts().all }})
+            {{ phonemeService.ui().sidebar.filterAll }}
           </button>
 
           <button
             type="button"
             (click)="phonemeService.setCategoryFilter('vowel')"
-            class="flex-1 basis-auto whitespace-nowrap px-2 py-1.5 sm:py-1 rounded-lg text-[10.5px] font-semibold transition-all"
+            class="flex-auto whitespace-nowrap px-1 xl:px-1.5 py-1.5 sm:py-1 rounded-lg text-[9.5px] xl:text-[10.5px] font-semibold transition-all text-center"
             [ngClass]="
               phonemeService.activeCategoryFilter() === 'vowel'
                 ? 'bg-rose-600 text-white shadow-sm'
                 : 'dark:text-slate-400 text-slate-600 hover:text-slate-900 dark:hover:text-slate-200'
             "
           >
-            {{ phonemeService.ui().sidebar.filterVowels }} ({{ phonemeService.totalCounts().vowel }})
+            {{ phonemeService.ui().sidebar.filterVowels }}
           </button>
 
           <button
             type="button"
             (click)="phonemeService.setCategoryFilter('diphthong')"
-            class="flex-1 basis-auto whitespace-nowrap px-2 py-1.5 sm:py-1 rounded-lg text-[10.5px] font-semibold transition-all"
+            class="flex-auto whitespace-nowrap px-1 xl:px-1.5 py-1.5 sm:py-1 rounded-lg text-[9.5px] xl:text-[10.5px] font-semibold transition-all text-center"
             [ngClass]="
               phonemeService.activeCategoryFilter() === 'diphthong'
                 ? 'bg-purple-600 text-white shadow-sm'
                 : 'dark:text-slate-400 text-slate-600 hover:text-slate-900 dark:hover:text-slate-200'
             "
           >
-            {{ phonemeService.ui().sidebar.filterDiphthongs }} ({{ phonemeService.totalCounts().diphthong }})
+            {{ phonemeService.ui().sidebar.filterDiphthongs }}
           </button>
 
           <button
             type="button"
             (click)="phonemeService.setCategoryFilter('consonant')"
-            class="flex-1 basis-auto whitespace-nowrap px-2 py-1.5 sm:py-1 rounded-lg text-[10.5px] font-semibold transition-all"
+            class="flex-auto whitespace-nowrap px-1 xl:px-1.5 py-1.5 sm:py-1 rounded-lg text-[9.5px] xl:text-[10.5px] font-semibold transition-all text-center"
             [ngClass]="
               phonemeService.activeCategoryFilter() === 'consonant'
                 ? 'bg-sky-600 text-white shadow-sm'
                 : 'dark:text-slate-400 text-slate-600 hover:text-slate-900 dark:hover:text-slate-200'
             "
           >
-            {{ phonemeService.ui().sidebar.filterConsonants }} ({{ phonemeService.totalCounts().consonant }})
+            {{ phonemeService.ui().sidebar.filterConsonants }}
           </button>
-        </div>
-
-        <!-- Legend for Voiced / Voiceless & Aspiration -->
-        <div class="flex items-center justify-between text-[10.5px] dark:text-slate-400 text-slate-500">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
-            {{ phonemeService.ui().sidebar.legendVoiced }}
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-sky-500 dark:bg-sky-400"></span>
-            {{ phonemeService.ui().sidebar.legendVoiceless }}
-          </span>
-          <span class="inline-flex items-center gap-1">
-            <span class="text-amber-500 dark:text-amber-400 font-bold">✦</span>
-            {{ phonemeService.ui().sidebar.legendAspirated }}
-          </span>
         </div>
       </div>
 
       <!-- Scrollable Sub-grouped Phoneme Grids -->
       <div
-        class="p-3.5 space-y-5"
+        class="p-3 space-y-4"
         [ngClass]="naturalHeight() ? '' : 'flex-1 overflow-y-auto'"
       >
         @if (phonemeService.filteredPhonemes().length === 0) {
@@ -157,16 +136,11 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
 
         <!-- Group 1: Vowels (Grouped into 4 Phonetic Sub-sections) -->
         @if (phonemeService.vowelSubGroups().length > 0) {
-          <section class="space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
-                <span class="w-1.5 h-3.5 rounded-full bg-rose-500"></span>
-                {{ phonemeService.ui().sidebar.vowelsTitle }}
-              </h3>
-              <span class="text-[10px] dark:text-slate-500 text-slate-400">
-                {{ phonemeService.vowels().length }} {{ phonemeService.ui().sidebar.soundCountUnit }}
-              </span>
-            </div>
+          <section class="space-y-2.5">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-rose-500"></span>
+              {{ phonemeService.ui().sidebar.vowelsTitle }}
+            </h3>
 
             @for (group of phonemeService.vowelSubGroups(); track group.key) {
               <div class="space-y-1.5">
@@ -179,13 +153,13 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
                     <button
                       type="button"
                       (click)="onSelectPhoneme(phoneme)"
-                      class="group relative flex flex-col justify-between p-2.5 sm:p-2 rounded-xl border text-left transition-all duration-150"
+                      class="group relative flex flex-col justify-between p-2 rounded-xl border text-left transition-all duration-150"
                       [ngClass]="
                         isSelected(phoneme)
                           ? 'bg-gradient-to-br from-rose-50 via-pink-50 to-white dark:from-rose-500/25 dark:via-pink-500/10 dark:to-slate-900 border-rose-500 dark:border-rose-500/80 shadow-md shadow-rose-500/10 ring-1 ring-rose-500/30 dark:ring-rose-500/40'
                           : 'dark:bg-slate-950/60 bg-slate-50/80 dark:border-slate-800/80 border-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
                       "
-                      [title]="phoneme.subCategory"
+                      [title]="phoneme.subCategory + ' (' + phoneme.graphemes + ')'"
                     >
                       <div class="flex items-start justify-between w-full">
                         <span
@@ -200,13 +174,8 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
                         ></span>
                       </div>
 
-                      <div class="mt-1.5">
-                        <div class="text-[10px] font-mono text-rose-600/90 dark:text-rose-300/90 truncate">
-                          {{ phoneme.graphemes }}
-                        </div>
-                        <div class="text-[9.5px] dark:text-slate-400 text-slate-500 truncate">
-                          {{ phoneme.exampleWords[0].word }}
-                        </div>
+                      <div class="mt-1 text-[10px] dark:text-slate-400 text-slate-500 truncate">
+                        {{ phoneme.exampleWords[0].word }}
                       </div>
                     </button>
                   }
@@ -219,28 +188,23 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
         <!-- Group 2: Diphthongs -->
         @if (phonemeService.diphthongs().length > 0) {
           <section class="space-y-2">
-            <div class="flex items-center justify-between">
-              <h3 class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
-                <span class="w-1.5 h-3.5 rounded-full bg-purple-500"></span>
-                {{ phonemeService.ui().sidebar.diphthongsTitle }}
-              </h3>
-              <span class="text-[10px] dark:text-slate-500 text-slate-400">
-                {{ phonemeService.diphthongs().length }} {{ phonemeService.ui().sidebar.soundCountUnit }}
-              </span>
-            </div>
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 flex items-center gap-1.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-purple-500"></span>
+              {{ phonemeService.ui().sidebar.diphthongsTitle }}
+            </h3>
 
             <div class="grid grid-cols-3 gap-1.5">
               @for (phoneme of phonemeService.diphthongs(); track phoneme.id) {
                 <button
                   type="button"
                   (click)="onSelectPhoneme(phoneme)"
-                  class="group relative flex flex-col justify-between p-2.5 sm:p-2 rounded-xl border text-left transition-all duration-150"
+                  class="group relative flex flex-col justify-between p-2 rounded-xl border text-left transition-all duration-150"
                   [ngClass]="
                     isSelected(phoneme)
                       ? 'bg-gradient-to-br from-purple-50 via-indigo-50 to-white dark:from-purple-500/25 dark:via-indigo-500/10 dark:to-slate-900 border-purple-500 dark:border-purple-500/80 shadow-md shadow-purple-500/10 ring-1 ring-purple-500/30 dark:ring-purple-500/40'
                       : 'dark:bg-slate-950/60 bg-slate-50/80 dark:border-slate-800/80 border-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
                   "
-                  [title]="phoneme.subCategory"
+                  [title]="phoneme.subCategory + ' (' + phoneme.graphemes + ')'"
                 >
                   <div class="flex items-start justify-between w-full">
                     <span
@@ -255,13 +219,8 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
                     ></span>
                   </div>
 
-                  <div class="mt-1.5">
-                    <div class="text-[10px] font-mono text-purple-600/90 dark:text-purple-300/90 truncate">
-                      {{ phoneme.graphemes }}
-                    </div>
-                    <div class="text-[9.5px] dark:text-slate-400 text-slate-500 truncate">
-                      {{ phoneme.exampleWords[0].word }}
-                    </div>
+                  <div class="mt-1 text-[10px] dark:text-slate-400 text-slate-500 truncate">
+                    {{ phoneme.exampleWords[0].word }}
                   </div>
                 </button>
               }
@@ -271,16 +230,11 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
 
         <!-- Group 3: Consonants (Grouped into 5 Manner Sub-sections) -->
         @if (phonemeService.consonantSubGroups().length > 0) {
-          <section class="space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
-                <span class="w-1.5 h-3.5 rounded-full bg-sky-500"></span>
-                {{ phonemeService.ui().sidebar.consonantsTitle }}
-              </h3>
-              <span class="text-[10px] dark:text-slate-500 text-slate-400">
-                {{ phonemeService.consonants().length }} {{ phonemeService.ui().sidebar.soundCountUnit }}
-              </span>
-            </div>
+          <section class="space-y-2.5">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+              <span class="w-1.5 h-3.5 rounded-full bg-sky-500"></span>
+              {{ phonemeService.ui().sidebar.consonantsTitle }}
+            </h3>
 
             @for (group of phonemeService.consonantSubGroups(); track group.key) {
               <div class="space-y-1.5">
@@ -293,13 +247,13 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
                     <button
                       type="button"
                       (click)="onSelectPhoneme(phoneme)"
-                      class="group relative flex flex-col justify-between p-2.5 sm:p-2 rounded-xl border text-left transition-all duration-150"
+                      class="group relative flex flex-col justify-between p-2 rounded-xl border text-left transition-all duration-150"
                       [ngClass]="
                         isSelected(phoneme)
                           ? 'bg-gradient-to-br from-sky-50 via-cyan-50 to-white dark:from-sky-500/25 dark:via-cyan-500/10 dark:to-slate-900 border-sky-500 dark:border-sky-500/80 shadow-md shadow-sky-500/10 ring-1 ring-sky-500/30 dark:ring-sky-500/40'
                           : 'dark:bg-slate-950/60 bg-slate-50/80 dark:border-slate-800/80 border-slate-200 hover:border-slate-300 dark:hover:border-slate-600'
                       "
-                      [title]="phoneme.subCategory"
+                      [title]="phoneme.subCategory + ' (' + phoneme.graphemes + ')'"
                     >
                       <div class="flex items-start justify-between w-full">
                         <span
@@ -325,13 +279,8 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
                         </div>
                       </div>
 
-                      <div class="mt-1.5">
-                        <div class="text-[10px] font-mono text-sky-600/90 dark:text-sky-300/90 truncate">
-                          {{ phoneme.graphemes }}
-                        </div>
-                        <div class="text-[9.5px] dark:text-slate-400 text-slate-500 truncate">
-                          {{ phoneme.exampleWords[0].word }}
-                        </div>
+                      <div class="mt-1 text-[10px] dark:text-slate-400 text-slate-500 truncate">
+                        {{ phoneme.exampleWords[0].word }}
                       </div>
                     </button>
                   }

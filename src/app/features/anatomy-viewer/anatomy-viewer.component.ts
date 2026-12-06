@@ -29,10 +29,10 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
       [ngClass]="naturalHeight() ? 'h-auto' : 'h-full overflow-y-auto'"
     >
       <!-- ================================================================== -->
-      <!-- 1. TOP BAR: 3 VIEW TABS + 4 LAYER CHECKBOXES                       -->
+      <!-- 1. TOP BAR: 3 VIEW TABS + COMPACT LAYERS POPOVER                   -->
       <!-- ================================================================== -->
       <div
-        class="flex flex-wrap items-center justify-between gap-2 p-2 sm:p-2.5 rounded-2xl dark:bg-slate-900/95 bg-white border dark:border-slate-800/90 border-slate-200 shadow-sm shrink-0"
+        class="relative z-20 flex items-center justify-between gap-2 p-2 rounded-2xl dark:bg-slate-900/95 bg-white border dark:border-slate-800/90 border-slate-200 shadow-sm shrink-0 overflow-visible"
       >
         <!-- 3 Switchable Anatomical Tabs -->
         <div
@@ -78,92 +78,125 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
           </button>
         </div>
 
-        <!-- 4 Layer Checkboxes -->
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs px-1">
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input
-              id="layer-all-labels"
-              name="layerAllLabels"
-              type="checkbox"
-              [ngModel]="phonemeService.showAllLabels()"
-              (ngModelChange)="phonemeService.toggleLabels($event)"
-              class="rounded border-slate-300 dark:border-slate-700 text-rose-500 focus:ring-rose-500/30 bg-white dark:bg-slate-900"
-            />
-            <span class="dark:text-slate-300 text-slate-700 font-medium">
-              {{ phonemeService.ui().viewer.layerAllLabels }}
-            </span>
-          </label>
-
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input
-              id="layer-airflow"
-              name="layerAirflow"
-              type="checkbox"
-              [ngModel]="phonemeService.showAirflow()"
-              (ngModelChange)="phonemeService.toggleAirflow($event)"
-              class="rounded border-slate-300 dark:border-slate-700 text-sky-500 focus:ring-sky-400/30 bg-white dark:bg-slate-900"
-            />
-            <span class="dark:text-slate-300 text-slate-700 font-medium">
-              {{ phonemeService.ui().viewer.layerAirflow }}
-            </span>
-          </label>
-
-          <label class="inline-flex items-center gap-1.5 cursor-pointer">
-            <input
-              id="layer-paper-test"
-              name="layerPaperTest"
-              type="checkbox"
-              [ngModel]="phonemeService.showPaperTest()"
-              (ngModelChange)="phonemeService.togglePaperTest($event)"
-              class="rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-amber-400/30 bg-white dark:bg-slate-900"
-            />
-            <span class="dark:text-slate-300 text-slate-700 font-medium">
-              {{ phonemeService.ui().viewer.layerPaperTest }}
-            </span>
-          </label>
-
-          <div class="inline-flex items-center gap-1.5">
-            <label class="inline-flex items-center gap-1.5 cursor-pointer">
-              <input
-                id="layer-compare"
-                name="layerCompare"
-                type="checkbox"
-                [ngModel]="phonemeService.showComparison()"
-                (ngModelChange)="phonemeService.toggleComparison($event)"
-                class="rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-amber-400/30 bg-white dark:bg-slate-900"
+        <!-- Compact Layers Popover Trigger & Dropdown -->
+        <div class="relative layers-popover-root shrink-0">
+          <button
+            type="button"
+            (click)="toggleLayersMenu($event)"
+            [attr.aria-expanded]="isLayersMenuOpen()"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all"
+            [ngClass]="
+              isLayersMenuOpen() || phonemeService.showComparison() || phonemeService.showPaperTest()
+                ? 'bg-rose-50 dark:bg-rose-500/15 border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300'
+                : 'dark:bg-slate-950 bg-slate-100 dark:border-slate-800 border-slate-200 dark:text-slate-300 text-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+            "
+          >
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 6l-8 4 8 4 8-4-8-4zm-8 8l8 4 8-4"
               />
-              <span class="dark:text-slate-300 text-slate-700 font-medium">
-                {{ phonemeService.ui().viewer.layerCompareWith }}
-              </span>
-            </label>
-
-            <select
-              id="comparison-phoneme-select"
-              name="comparisonPhoneme"
-              [value]="phonemeService.comparisonPhoneme()?.id ?? ''"
-              (change)="onComparisonSelectChange($event)"
-              [title]="phonemeService.ui().viewer.compareSelectTitle"
-              [attr.aria-label]="phonemeService.ui().viewer.compareSelectTitle"
-              class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md dark:bg-slate-950 bg-slate-100 border dark:border-slate-700 border-slate-300 text-amber-700 dark:text-amber-400 focus:outline-none focus:border-amber-400 cursor-pointer"
-            >
-              @for (p of phonemeService.allPhonemes(); track p.id) {
-                <option [value]="p.id" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-200">
-                  {{ p.symbol }}
-                </option>
-              }
-            </select>
-
-            @if (phonemeService.customComparisonPhonemeId()) {
-              <button
-                type="button"
-                (click)="phonemeService.setComparisonPhoneme(null)"
-                [title]="phonemeService.ui().viewer.resetCompareTitle"
-                class="text-[11px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-amber-800 dark:text-amber-300 transition-colors"
-              >
-                ↺
-              </button>
+            </svg>
+            <span>{{ phonemeService.ui().viewer.layersBtn }}</span>
+            @if (phonemeService.showComparison() || phonemeService.showPaperTest()) {
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
             }
-          </div>
+          </button>
+
+          @if (isLayersMenuOpen()) {
+            <div
+              (click)="$event.stopPropagation()"
+              class="absolute right-0 top-full mt-2 z-30 w-64 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl space-y-2.5 text-xs"
+            >
+              <label class="flex items-center justify-between gap-2 cursor-pointer py-1">
+                <span class="dark:text-slate-200 text-slate-700 font-medium">
+                  {{ phonemeService.ui().viewer.layerAllLabels }}
+                </span>
+                <input
+                  id="layer-all-labels"
+                  name="layerAllLabels"
+                  type="checkbox"
+                  [ngModel]="phonemeService.showAllLabels()"
+                  (ngModelChange)="phonemeService.toggleLabels($event)"
+                  class="rounded border-slate-300 dark:border-slate-700 text-rose-500 focus:ring-rose-500/30 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <label class="flex items-center justify-between gap-2 cursor-pointer py-1">
+                <span class="dark:text-slate-200 text-slate-700 font-medium">
+                  {{ phonemeService.ui().viewer.layerAirflow }}
+                </span>
+                <input
+                  id="layer-airflow"
+                  name="layerAirflow"
+                  type="checkbox"
+                  [ngModel]="phonemeService.showAirflow()"
+                  (ngModelChange)="phonemeService.toggleAirflow($event)"
+                  class="rounded border-slate-300 dark:border-slate-700 text-sky-500 focus:ring-sky-400/30 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <label class="flex items-center justify-between gap-2 cursor-pointer py-1">
+                <span class="dark:text-slate-200 text-slate-700 font-medium">
+                  {{ phonemeService.ui().viewer.layerPaperTest }}
+                </span>
+                <input
+                  id="layer-paper-test"
+                  name="layerPaperTest"
+                  type="checkbox"
+                  [ngModel]="phonemeService.showPaperTest()"
+                  (ngModelChange)="phonemeService.togglePaperTest($event)"
+                  class="rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-amber-400/30 bg-white dark:bg-slate-950"
+                />
+              </label>
+
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <label class="flex items-center justify-between gap-2 cursor-pointer">
+                  <span class="dark:text-slate-200 text-slate-700 font-medium">
+                    {{ phonemeService.ui().viewer.layerCompareWith }}
+                  </span>
+                  <input
+                    id="layer-compare"
+                    name="layerCompare"
+                    type="checkbox"
+                    [ngModel]="phonemeService.showComparison()"
+                    (ngModelChange)="phonemeService.toggleComparison($event)"
+                    class="rounded border-slate-300 dark:border-slate-700 text-amber-500 focus:ring-amber-400/30 bg-white dark:bg-slate-950"
+                  />
+                </label>
+
+                <div class="flex items-center gap-1.5">
+                  <select
+                    id="comparison-phoneme-select"
+                    name="comparisonPhoneme"
+                    [value]="phonemeService.comparisonPhoneme()?.id ?? ''"
+                    (change)="onComparisonSelectChange($event)"
+                    [title]="phonemeService.ui().viewer.compareSelectTitle"
+                    [attr.aria-label]="phonemeService.ui().viewer.compareSelectTitle"
+                    class="flex-1 font-mono text-[11px] font-semibold px-2 py-1 rounded-lg dark:bg-slate-950 bg-slate-100 border dark:border-slate-700 border-slate-300 text-amber-700 dark:text-amber-400 focus:outline-none focus:border-amber-400 cursor-pointer"
+                  >
+                    @for (p of phonemeService.allPhonemes(); track p.id) {
+                      <option [value]="p.id" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-200">
+                        {{ p.symbol }} — {{ p.exampleWords[0].word }}
+                      </option>
+                    }
+                  </select>
+
+                  @if (phonemeService.customComparisonPhonemeId()) {
+                    <button
+                      type="button"
+                      (click)="phonemeService.setComparisonPhoneme(null)"
+                      [title]="phonemeService.ui().viewer.resetCompareTitle"
+                      class="text-[11px] px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-amber-800 dark:text-amber-300 transition-colors"
+                    >
+                      ↺
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          }
         </div>
       </div>
 
@@ -177,25 +210,20 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
         <div
           class="relative z-10 px-2.5 sm:px-3 py-2 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#171B24]/90 backdrop-blur-md flex flex-wrap items-center justify-between gap-2 shrink-0"
         >
-          <!-- Left: Active Phoneme Badge + Flow/Compare Pills -->
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <!-- Left: Single-Line Active Phoneme Badge + Flow/Compare Pills -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
             <div
-              class="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 flex items-center gap-2 shadow-sm"
+              class="px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 flex items-center gap-2 shadow-sm min-w-0"
             >
-              <span class="font-mono text-lg sm:text-xl font-bold text-[#E11D48] dark:text-[#E05368]">
+              <span class="font-mono text-base sm:text-lg font-bold text-[#E11D48] dark:text-[#E05368]">
                 {{ phonemeService.selectedPhoneme().symbol }}
               </span>
-              <div class="text-[11px] leading-tight">
-                <div class="text-slate-900 dark:text-slate-100 font-semibold">
-                  {{ phonemeService.selectedExampleWord().word }}
-                  <span class="font-mono text-rose-600 dark:text-rose-300">
-                    {{ phonemeService.selectedExampleWord().ipa }}
-                  </span>
-                </div>
-                <div class="text-slate-500 dark:text-slate-400">
-                  "{{ phonemeService.selectedExampleWord().meaning }}"
-                </div>
-              </div>
+              <span class="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
+                {{ phonemeService.selectedExampleWord().word }}
+              </span>
+              <span class="font-mono text-[11px] text-rose-600 dark:text-rose-300 hidden sm:inline truncate">
+                {{ phonemeService.selectedExampleWord().ipa }}
+              </span>
             </div>
 
             @if (phonemeService.showComparison()) {
@@ -237,21 +265,17 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
             }
           </div>
 
-          <!-- Right: Collapsible Organ Hint & Listen Button -->
-          <div class="flex items-center gap-1.5 sm:gap-2 ml-auto">
+          <!-- Right: Compact Organ Hint Toggle & Listen Button -->
+          <div class="flex items-center gap-1.5 ml-auto shrink-0">
             <button
               type="button"
               (click)="toggleOrganHint()"
-              class="inline-flex items-center gap-1 text-[10px] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-900/90 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1 rounded-lg transition-all cursor-pointer"
+              class="inline-flex items-center gap-1 text-[11px] bg-slate-100 dark:bg-slate-900/90 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-1.5 rounded-xl transition-all cursor-pointer"
+              [ngClass]="showOrganHint() ? 'border-amber-400 text-amber-700 dark:text-amber-300' : 'text-slate-600 dark:text-slate-300'"
               [title]="phonemeService.ui().viewer.clickOrganHint"
+              [attr.aria-label]="phonemeService.ui().viewer.clickOrganHint"
             >
-              @if (showOrganHint()) {
-                <span class="hidden sm:inline">{{ phonemeService.ui().viewer.clickOrganHint }}</span>
-                <span class="sm:hidden">💡</span>
-                <span class="text-slate-400 dark:text-slate-500 ml-0.5">✕</span>
-              } @else {
-                <span>💡</span>
-              }
+              <span>💡</span>
             </button>
 
             <button
@@ -274,6 +298,14 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
 
         <!-- Main SVG Canvas Stage -->
         <div class="relative flex-1 flex flex-col items-center justify-center p-2 sm:p-3 min-h-[280px] sm:min-h-[360px]">
+          @if (showOrganHint() && !selectedRegionMeta()) {
+            <div
+              class="absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-amber-300 dark:border-amber-500/40 shadow-md text-[11px] text-slate-700 dark:text-slate-200 flex items-center gap-2 whitespace-nowrap max-w-[92%] truncate"
+            >
+              <span>{{ phonemeService.ui().viewer.clickOrganHint }}</span>
+              <button type="button" (click)="showOrganHint.set(false)" class="text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+          }
           <!-- Subtle Clinical Grid Overlay -->
           <div
             class="absolute inset-0 pointer-events-none"
@@ -1193,7 +1225,7 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0">
         <!-- Card 1: Front Mouth View (180x140 SVG) -->
         <div
-          class="p-3 rounded-2xl dark:bg-slate-900/95 bg-white border dark:border-slate-800 border-slate-200 flex items-center justify-between gap-3 shadow-sm"
+          class="p-2.5 rounded-2xl dark:bg-slate-900/95 bg-white border dark:border-slate-800 border-slate-200 flex items-center justify-between gap-3 shadow-sm"
         >
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-1.5">
@@ -1202,7 +1234,7 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
                 {{ phonemeService.ui().viewer.frontMouthCard.title }}
               </h4>
             </div>
-            <p class="text-[11px] dark:text-slate-400 text-slate-500 leading-snug">
+            <p class="hidden sm:block text-[11px] dark:text-slate-400 text-slate-500 leading-snug">
               @if (currentPaths().isLabiodental) {
                 {{ phonemeService.ui().viewer.frontMouthCard.labiodentalDesc }}
               } @else if (currentPaths().frontLipAperture.ry < 2) {
@@ -1344,7 +1376,7 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
 
         <!-- Card 2: Glottal State Card (180x140 SVG) -->
         <div
-          class="p-3 rounded-2xl dark:bg-slate-900/95 bg-white border dark:border-slate-800 border-slate-200 flex items-center justify-between gap-3 shadow-sm"
+          class="p-2.5 rounded-2xl dark:bg-slate-900/95 bg-white border dark:border-slate-800 border-slate-200 flex items-center justify-between gap-3 shadow-sm"
         >
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-1.5">
@@ -1364,7 +1396,7 @@ import { AnatomicalRegionId } from '../../core/models/phoneme.model';
                 }}
               </h4>
             </div>
-            <p class="text-[11px] dark:text-slate-400 text-slate-500 leading-snug">
+            <p class="hidden sm:block text-[11px] dark:text-slate-400 text-slate-500 leading-snug">
               @if (phonemeService.selectedPhoneme().isVoiced) {
                 {{
                   phonemeService
@@ -1484,6 +1516,17 @@ export class AnatomyViewerComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.isLayersMenuOpen()) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.layers-popover-root')) {
+      this.isLayersMenuOpen.set(false);
+    }
+  }
+
   @ViewChild('upperLipEl') upperLipEl?: ElementRef<SVGPathElement>;
   @ViewChild('lowerLipEl') lowerLipEl?: ElementRef<SVGPathElement>;
   @ViewChild('tongueMainEl') tongueMainEl?: ElementRef<SVGPathElement>;
@@ -1494,7 +1537,10 @@ export class AnatomyViewerComponent implements AfterViewInit, OnDestroy {
   @ViewChild('velumPathEl') velumPathEl?: ElementRef<SVGPathElement>;
 
   /** Hiển thị / thu gọn gợi ý bấm vào bộ phận giải phẫu */
-  readonly showOrganHint = signal<boolean>(true);
+  readonly showOrganHint = signal<boolean>(false);
+
+  /** Mở / đóng menu popover chọn các lớp hiển thị giải phẫu */
+  readonly isLayersMenuOpen = signal<boolean>(false);
 
   /** Bộ phận giải phẫu đang được người dùng click chọn để xem chú thích */
   readonly selectedRegion = signal<AnatomicalRegionId | null>(null);
@@ -1604,6 +1650,11 @@ export class AnatomyViewerComponent implements AfterViewInit, OnDestroy {
 
   toggleOrganHint(): void {
     this.showOrganHint.update((v) => !v);
+  }
+
+  toggleLayersMenu(event: Event): void {
+    event.stopPropagation();
+    this.isLayersMenuOpen.update((v) => !v);
   }
 
   selectRegion(region: AnatomicalRegionId): void {

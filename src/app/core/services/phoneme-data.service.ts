@@ -335,6 +335,9 @@ export class PhonemeDataService {
       isDark = false;
     }
     this.applyTheme(isDark);
+    if (window.innerWidth < 768) {
+      this.showAllLabels.set(false);
+    }
   }
 
   private applyTheme(isDark: boolean): void {
