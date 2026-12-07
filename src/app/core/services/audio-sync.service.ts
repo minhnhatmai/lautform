@@ -431,7 +431,11 @@ export class AudioSyncService {
     }
     try {
       const nav = navigator as Navigator & { audioSession?: { type: string } };
-      if (nav.audioSession && nav.audioSession.type !== 'playback') {
+      if (
+        nav.audioSession &&
+        nav.audioSession.type !== 'playback' &&
+        nav.audioSession.type !== 'play-and-record'
+      ) {
         nav.audioSession.type = 'playback';
       }
     } catch {

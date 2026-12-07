@@ -51,11 +51,23 @@ export class PronunciationAnalyzerService {
   private mediaRecorder: MediaRecorder | null = null;
   private mediaStream: MediaStream | null = null;
   private recordedChunks: Blob[] = [];
+  private pcmChunks: Float32Array[] = [];
+  private pcmSampleRate = 44100;
+  private pcmProcessor: ScriptProcessorNode | null = null;
+  private pcmZeroGain: GainNode | null = null;
+  private meterSource: MediaStreamAudioSourceNode | null = null;
   private recordTimerId: ReturnType<typeof setInterval> | null = null;
   private levelRafId: number | null = null;
   private meterCtx: AudioContext | null = null;
   private playbackAudio: HTMLAudioElement | null = null;
+  private activeUserSource: AudioBufferSourceNode | null = null;
   private analysisCtx: AudioContext | null = null;
+  private lastDecodedUserBuffer: AudioBuffer | null = null;
+  private activeSessionTarget: {
+    phoneme: GermanPhoneme;
+    targetWord: string;
+    mode: PronunciationCheckMode;
+  } | null = null;
 
   async startRecording(
     phoneme: GermanPhoneme,
@@ -70,48 +82,70 @@ export class PronunciationAnalyzerService {
     if (
       typeof navigator === 'undefined' ||
       !navigator.mediaDevices ||
-      !navigator.mediaDevices.getUserMedia ||
-      typeof MediaRecorder === 'undefined'
+      !navigator.mediaDevices.getUserMedia
     ) {
       this.micError.set(this.phonemeData.ui().practice.micErrorText);
       return;
     }
 
+    // Nhả khóa 'playback' và mở khóa AudioContext ngay trong thao tác chạm của người dùng trên iOS
+    this.setAudioSessionType('auto');
+    this.ensureAnalysisContext();
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        }
-      });
+      const stream = await this.requestMicrophoneStream();
+      this.setAudioSessionType('play-and-record');
+
       this.mediaStream = stream;
       this.recordedChunks = [];
-
-      const mimeType = this.pickSupportedMimeType();
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
-      this.mediaRecorder = recorder;
-
-      recorder.ondataavailable = (ev: BlobEvent) => {
-        if (ev.data && ev.data.size > 0) {
-          this.recordedChunks.push(ev.data);
-        }
-      };
-
-      recorder.onstop = () => {
-        const type = recorder.mimeType || mimeType || 'audio/webm';
-        const blob = new Blob(this.recordedChunks, { type });
-        this.cleanupMediaStream();
-        if (blob.size > 0) {
-          void this.analyzeAudioBlob(blob, phoneme, targetWord, mode);
-        }
-      };
+      this.pcmChunks = [];
+      this.mediaRecorder = null;
+      this.activeSessionTarget = { phoneme, targetWord, mode };
 
       this.isRecording.set(true);
       this.recordingSeconds.set(0);
       this.startMicLevelMeter(stream);
+
+      if (typeof MediaRecorder !== 'undefined') {
+        const mimeType = this.pickSupportedMimeType();
+        let recorder: MediaRecorder | null = null;
+        try {
+          recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        } catch {
+          try {
+            recorder = new MediaRecorder(stream);
+          } catch {
+            recorder = null;
+          }
+        }
+
+        if (recorder) {
+          this.mediaRecorder = recorder;
+          recorder.ondataavailable = (ev: BlobEvent) => {
+            if (ev.data && ev.data.size > 0) {
+              this.recordedChunks.push(ev.data);
+            }
+          };
+
+          recorder.onstop = () => {
+            const wavFallback = this.buildWavFallbackBlob();
+            const type = recorder.mimeType || mimeType || 'audio/mp4';
+            const blob = new Blob(this.recordedChunks, { type });
+            this.cleanupMediaStream();
+            const activeBlob = blob.size >= 256 ? blob : wavFallback;
+            if (activeBlob && activeBlob.size > 0) {
+              void this.analyzeAudioBlob(activeBlob, phoneme, targetWord, mode, wavFallback);
+            }
+          };
+
+          try {
+            // Không truyền timeslice vì MediaRecorder.start(120) dễ làm hỏng header audio/mp4 trên Safari iOS
+            recorder.start();
+          } catch {
+            this.mediaRecorder = null;
+          }
+        }
+      }
 
       this.recordTimerId = setInterval(() => {
         const next = +(this.recordingSeconds() + 0.1).toFixed(1);
@@ -120,8 +154,6 @@ export class PronunciationAnalyzerService {
           this.stopRecording();
         }
       }, 100);
-
-      recorder.start(120);
     } catch {
       this.cleanupMediaStream();
       this.isRecording.set(false);
@@ -144,11 +176,17 @@ export class PronunciationAnalyzerService {
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       try {
         this.mediaRecorder.stop();
+        return;
       } catch {
-        this.cleanupMediaStream();
+        // Fallback xuống bản ghi PCM WAV nếu MediaRecorder.stop() gặp lỗi
       }
-    } else {
-      this.cleanupMediaStream();
+    }
+
+    const wavBlob = this.buildWavFallbackBlob();
+    const target = this.activeSessionTarget;
+    this.cleanupMediaStream();
+    if (wavBlob && target) {
+      void this.analyzeAudioBlob(wavBlob, target.phoneme, target.targetWord, target.mode);
     }
   }
 
@@ -171,21 +209,52 @@ export class PronunciationAnalyzerService {
 
   playUserAudio(): void {
     const url = this.mineAudioUrl();
-    if (!url || typeof window === 'undefined') {
+    if ((!url && !this.lastDecodedUserBuffer) || typeof window === 'undefined') {
+      return;
+    }
+    this.setAudioSessionType('playback');
+    if (this.activeUserSource) {
+      try {
+        this.activeUserSource.stop();
+        this.activeUserSource.disconnect();
+      } catch {
+        // Ignore already stopped source
+      }
+      this.activeUserSource = null;
+    }
+    if (this.playbackAudio) {
+      this.playbackAudio.pause();
+    }
+
+    if (this.lastDecodedUserBuffer) {
+      const ctx = this.ensureAnalysisContext();
+      if (ctx) {
+        const startBuffer = () => {
+          if (!this.lastDecodedUserBuffer) return;
+          const src = ctx.createBufferSource();
+          src.buffer = this.lastDecodedUserBuffer;
+          src.connect(ctx.destination);
+          src.onended = () => {
+            if (this.activeUserSource === src) {
+              this.activeUserSource = null;
+            }
+          };
+          this.activeUserSource = src;
+          src.start(0);
+        };
+        if (ctx.state !== 'running') {
+          void ctx.resume().then(startBuffer).catch(() => {});
+        } else {
+          startBuffer();
+        }
+        return;
+      }
+    }
+
+    if (!url) {
       return;
     }
     try {
-      try {
-        const nav = navigator as Navigator & { audioSession?: { type: string } };
-        if (nav.audioSession) {
-          nav.audioSession.type = 'playback';
-        }
-      } catch {
-        // Ignore if navigator.audioSession is unavailable
-      }
-      if (this.playbackAudio) {
-        this.playbackAudio.pause();
-      }
       const audio = new Audio(url);
       audio.setAttribute('playsinline', '');
       this.playbackAudio = audio;
@@ -207,6 +276,66 @@ export class PronunciationAnalyzerService {
       URL.revokeObjectURL(prev);
     }
     this.mineAudioUrl.set(null);
+    this.lastDecodedUserBuffer = null;
+  }
+
+  private setAudioSessionType(type: 'auto' | 'playback' | 'play-and-record'): void {
+    if (typeof navigator === 'undefined') {
+      return;
+    }
+    try {
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession) {
+        nav.audioSession.type = type;
+      }
+    } catch {
+      // Ignore if navigator.audioSession is unavailable
+    }
+  }
+
+  private ensureAnalysisContext(): AudioContext | null {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+    try {
+      const AudioContextClass =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextClass) {
+        return null;
+      }
+      if (!this.analysisCtx || this.analysisCtx.state === 'closed') {
+        this.analysisCtx = new AudioContextClass();
+      }
+      if (this.analysisCtx.state !== 'running') {
+        void this.analysisCtx.resume().catch(() => {});
+      }
+      return this.analysisCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  private async requestMicrophoneStream(): Promise<MediaStream> {
+    try {
+      return await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      });
+    } catch (err) {
+      if (
+        err instanceof DOMException &&
+        (err.name === 'NotAllowedError' ||
+          err.name === 'PermissionDeniedError' ||
+          err.name === 'SecurityError')
+      ) {
+        throw err;
+      }
+      return await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
   }
 
   private pickSupportedMimeType(): string {
@@ -217,6 +346,7 @@ export class PronunciationAnalyzerService {
       'audio/webm;codecs=opus',
       'audio/webm',
       'audio/ogg;codecs=opus',
+      'audio/mp4;codecs=mp4a.40.2',
       'audio/mp4'
     ];
     return candidates.find((c) => MediaRecorder.isTypeSupported(c)) ?? '';
@@ -229,10 +359,43 @@ export class PronunciationAnalyzerService {
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AudioContextClass();
       this.meterCtx = ctx;
+      this.pcmSampleRate = ctx.sampleRate || 44100;
+      if (ctx.state !== 'running') {
+        void ctx.resume().catch(() => {});
+      }
+
       const source = ctx.createMediaStreamSource(stream);
+      this.meterSource = source;
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 512;
       source.connect(analyser);
+
+      // Thu song song PCM thô dự phòng cho các máy Safari/WKWebView thiếu hoặc hỏng MediaRecorder MP4
+      if (typeof ctx.createScriptProcessor === 'function') {
+        const processor = ctx.createScriptProcessor(4096, 1, 1);
+        const zeroGain = ctx.createGain();
+        zeroGain.gain.value = 0;
+        const maxSamples = this.pcmSampleRate * MAX_RECORD_SECONDS;
+        let capturedSamples = 0;
+
+        processor.onaudioprocess = (ev: AudioProcessingEvent) => {
+          if (!this.isRecording() || capturedSamples >= maxSamples) {
+            return;
+          }
+          const input = ev.inputBuffer.getChannelData(0);
+          if (input && input.length > 0) {
+            this.pcmChunks.push(new Float32Array(input));
+            capturedSamples += input.length;
+          }
+        };
+
+        source.connect(processor);
+        processor.connect(zeroGain);
+        zeroGain.connect(ctx.destination);
+        this.pcmProcessor = processor;
+        this.pcmZeroGain = zeroGain;
+      }
+
       const buf = new Float32Array(analyser.fftSize);
 
       const sample = () => {
@@ -255,7 +418,79 @@ export class PronunciationAnalyzerService {
     }
   }
 
+  private buildWavFallbackBlob(): Blob | null {
+    if (this.pcmChunks.length === 0) {
+      return null;
+    }
+    return this.encodePcmToWavBlob(this.pcmChunks, this.pcmSampleRate);
+  }
+
+  private encodePcmToWavBlob(chunks: Float32Array[], sampleRate: number): Blob {
+    let totalSamples = 0;
+    for (const c of chunks) {
+      totalSamples += c.length;
+    }
+    const buffer = new ArrayBuffer(44 + totalSamples * 2);
+    const view = new DataView(buffer);
+
+    const writeStr = (offset: number, str: string) => {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    };
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + totalSamples * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, totalSamples * 2, true);
+
+    let offset = 44;
+    for (const chunk of chunks) {
+      for (let i = 0; i < chunk.length; i++) {
+        const s = Math.max(-1, Math.min(1, chunk[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+    }
+
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
   private cleanupMediaStream(): void {
+    if (this.pcmProcessor) {
+      try {
+        this.pcmProcessor.disconnect();
+      } catch {
+        // Ignore
+      }
+      this.pcmProcessor.onaudioprocess = null;
+      this.pcmProcessor = null;
+    }
+    if (this.pcmZeroGain) {
+      try {
+        this.pcmZeroGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      this.pcmZeroGain = null;
+    }
+    if (this.meterSource) {
+      try {
+        this.meterSource.disconnect();
+      } catch {
+        // Ignore
+      }
+      this.meterSource = null;
+    }
     if (this.mediaStream) {
       this.mediaStream.getTracks().forEach((t) => t.stop());
       this.mediaStream = null;
@@ -264,36 +499,47 @@ export class PronunciationAnalyzerService {
       void this.meterCtx.close().catch(() => {});
       this.meterCtx = null;
     }
-    if (typeof navigator !== 'undefined') {
-      try {
-        const nav = navigator as Navigator & { audioSession?: { type: string } };
-        if (nav.audioSession) {
-          nav.audioSession.type = 'playback';
-        }
-      } catch {
-        // Ignore if navigator.audioSession is unavailable
-      }
-    }
+    this.pcmChunks = [];
+    this.activeSessionTarget = null;
+    this.setAudioSessionType('playback');
   }
 
   private async analyzeAudioBlob(
     blob: Blob,
     phoneme: GermanPhoneme,
     targetWord: string,
-    mode: PronunciationCheckMode
+    mode: PronunciationCheckMode,
+    fallbackWavBlob?: Blob | null
   ): Promise<void> {
     this.isAnalyzing.set(true);
     this.revokeUserAudioUrl();
+    let activeBlob = blob;
     if (typeof URL !== 'undefined') {
-      this.mineAudioUrl.set(URL.createObjectURL(blob));
+      this.mineAudioUrl.set(URL.createObjectURL(activeBlob));
     }
 
     try {
-      const arrayBuf = await blob.arrayBuffer();
-      const dsp = await this.decodeAndMeasureDsp(arrayBuf);
+      let dsp: DspMetrics;
+      try {
+        const arrayBuf = await activeBlob.arrayBuffer();
+        dsp = await this.decodeAndMeasureDsp(arrayBuf);
+      } catch (decodeErr) {
+        if (fallbackWavBlob && fallbackWavBlob.size > 44 && fallbackWavBlob !== activeBlob) {
+          activeBlob = fallbackWavBlob;
+          this.revokeUserAudioUrl();
+          if (typeof URL !== 'undefined') {
+            this.mineAudioUrl.set(URL.createObjectURL(activeBlob));
+          }
+          const wavBuf = await activeBlob.arrayBuffer();
+          dsp = await this.decodeAndMeasureDsp(wavBuf);
+        } else {
+          throw decodeErr;
+        }
+      }
+
       const whisper = dsp.isTooQuiet
         ? ({ aiAvailable: false, reason: 'too_quiet' } as WhisperApiResponse)
-        : await this.callWhisperVerifyApi(blob, targetWord, phoneme.symbol, mode);
+        : await this.callWhisperVerifyApi(activeBlob, targetWord, phoneme.symbol, mode);
 
       const feedback = this.buildFeedback(
         phoneme,
@@ -312,17 +558,13 @@ export class PronunciationAnalyzerService {
   }
 
   private async decodeAndMeasureDsp(arrayBuffer: ArrayBuffer): Promise<DspMetrics> {
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!this.analysisCtx || this.analysisCtx.state === 'closed') {
-      this.analysisCtx = new AudioContextClass();
-    }
-    if (this.analysisCtx.state === 'suspended') {
-      await this.analysisCtx.resume();
+    const ctx = this.ensureAnalysisContext();
+    if (!ctx) {
+      throw new Error('AudioContext unavailable');
     }
 
-    const decoded = await this.analysisCtx.decodeAudioData(arrayBuffer.slice(0));
+    const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0));
+    this.lastDecodedUserBuffer = decoded;
     const sampleRate = decoded.sampleRate;
     const length = Math.min(decoded.length, sampleRate * 8);
     const mono = new Float32Array(length);
@@ -635,8 +877,16 @@ export class PronunciationAnalyzerService {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10_000);
     try {
+      const mime = (blob.type || '').toLowerCase();
+      const filename = mime.includes('wav')
+        ? 'recording.wav'
+        : mime.includes('mp4') || mime.includes('m4a')
+          ? 'recording.mp4'
+          : mime.includes('ogg')
+            ? 'recording.ogg'
+            : 'recording.webm';
       const form = new FormData();
-      form.append('audio', blob, 'recording.audio');
+      form.append('audio', blob, filename);
       form.append('targetWord', targetWord);
       form.append('phonemeSymbol', phonemeSymbol);
       form.append('mode', mode);
