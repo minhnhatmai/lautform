@@ -428,6 +428,10 @@ export class DictionaryModalComponent {
   selectHistoryItem(item: DictionaryEntry): void {
     this.query.set(item.germanWord);
     this.lookupError.set(null);
+    if (this.vocabularySearch.isStaleUntranslated(item)) {
+      void this.onSubmitSearch();
+      return;
+    }
     this.resultEntry.set(item);
     if (item.audioUrl) {
       this.audioService.preloadExternalAudio(item.audioUrl);

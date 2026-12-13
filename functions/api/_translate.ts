@@ -18,6 +18,25 @@ export function hasVietnameseDiacritics(text: string): boolean {
   return VIET_DIACRITICS_REGEX.test(text);
 }
 
+function normalizeForEchoCheck(text: string): string {
+  const normalized = text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return normalized.replace(/^(der|die|das|the|a|an)\s+/i, '').trim();
+}
+
+export function isUntranslatedEcho(candidate: string, sourceWord: string): boolean {
+  const cleanCandidate = normalizeForEchoCheck(candidate);
+  if (!cleanCandidate) {
+    return true;
+  }
+  const cleanSource = normalizeForEchoCheck(sourceWord);
+  return Boolean(cleanSource && cleanCandidate === cleanSource);
+}
+
 function sanitizeMeaning(value: unknown): string {
   if (typeof value !== 'string') {
     return '';
@@ -111,9 +130,10 @@ export async function translateWordMeanings(params: {
   meaning: string;
   sourceLang?: SupportedLang | 'auto';
   existing?: Partial<TranslatedMeanings>;
+  englishHint?: string;
   ai?: AiBindingLike;
 }): Promise<TranslatedMeanings> {
-  const { word, meaning, sourceLang = 'auto', existing, ai } = params;
+  const { word, meaning, sourceLang = 'auto', existing, englishHint, ai } = params;
   const cleanSourceMeaning = sanitizeMeaning(meaning);
 
   const result: TranslatedMeanings = {
@@ -150,9 +170,14 @@ export async function translateWordMeanings(params: {
         `German word: "${word}"`,
         `Input meaning text: "${cleanSourceMeaning}"`,
         hintLine,
-        `Provide concise dictionary meanings in Vietnamese ("vi"), English ("en"), and a short German synonym/gloss ("de", 1-5 words).`,
+        englishHint
+          ? `Disambiguated English meaning of this exact German sense: "${englishHint}". Strictly translate THIS sense.`
+          : '',
+        `Provide concise dictionary meanings in Vietnamese ("vi"), English ("en"), and a short German synonym/gloss ("de", 1-5 words). Never leave English or German untranslated in "vi".`,
         `Reply ONLY with valid JSON: {"vi":"...","en":"...","de":"..."}`
-      ].join('\n');
+      ]
+        .filter(Boolean)
+        .join('\n');
 
       const aiRes = await ai.run('@cf/meta/llama-3.1-8b-instruct', {
         messages: [
@@ -175,8 +200,16 @@ export async function translateWordMeanings(params: {
         const aiEn = sanitizeMeaning(parsed['en']);
         const aiDe = sanitizeMeaning(parsed['de']);
 
-        if (!result.meaningVi && aiVi) result.meaningVi = aiVi;
         if (!result.meaningEn && aiEn && !hasVietnameseDiacritics(aiEn)) result.meaningEn = aiEn;
+        const enCompare = result.meaningEn || englishHint || '';
+        const aiViIsUntranslated =
+          !aiVi ||
+          isUntranslatedEcho(aiVi, word) ||
+          isUntranslatedEcho(aiVi, cleanSourceMeaning) ||
+          (Boolean(enCompare) &&
+            !hasVietnameseDiacritics(aiVi) &&
+            isUntranslatedEcho(aiVi, enCompare));
+        if (!result.meaningVi && !aiViIsUntranslated) result.meaningVi = aiVi;
         if (!result.meaningDe && aiDe && !hasVietnameseDiacritics(aiDe)) result.meaningDe = aiDe;
       }
     } catch {
@@ -217,17 +250,39 @@ export async function translateWordMeanings(params: {
     );
   }
 
-  // Tier 2: Google Translate GTX (auto-detect sl=vi|auto)
+  // Tier 2: Google Translate GTX (respect explicit sourceLang when known, fallback to vi/auto)
   const missingBeforeGtx = ALL_LANGS.filter((lang) =>
     lang === 'vi' ? !result.meaningVi : lang === 'de' ? !result.meaningDe : !result.meaningEn
   );
   if (missingBeforeGtx.length > 0 && cleanSourceMeaning) {
-    const gtxSource: SupportedLang | 'auto' = isDefinitelyVi ? 'vi' : 'auto';
+    const gtxSource: SupportedLang | 'auto' = isDefinitelyVi
+      ? 'vi'
+      : sourceLang !== 'auto'
+        ? sourceLang
+        : detectedSource ?? 'auto';
     const gtxResults = await Promise.all(
-      missingBeforeGtx.map(async (targetLang) => ({
-        targetLang,
-        ...(await translateViaGoogleGtx(cleanSourceMeaning, gtxSource, targetLang))
-      }))
+      missingBeforeGtx.map(async (targetLang) => {
+        let res = await translateViaGoogleGtx(cleanSourceMeaning, gtxSource, targetLang);
+        if (
+          gtxSource === 'de' &&
+          (targetLang === 'vi' || targetLang === 'en') &&
+          isUntranslatedEcho(res.text, cleanSourceMeaning) &&
+          cleanSourceMeaning !== cleanSourceMeaning.toLowerCase()
+        ) {
+          const lowerRes = await translateViaGoogleGtx(
+            cleanSourceMeaning.toLowerCase(),
+            'de',
+            targetLang
+          );
+          if (lowerRes.text && !isUntranslatedEcho(lowerRes.text, cleanSourceMeaning)) {
+            res = lowerRes;
+          }
+        }
+        return {
+          targetLang,
+          ...res
+        };
+      })
     );
 
     for (const item of gtxResults) {
@@ -249,7 +304,8 @@ export async function translateWordMeanings(params: {
     lang === 'vi' ? !result.meaningVi : lang === 'de' ? !result.meaningDe : !result.meaningEn
   );
   if (missingAfterGtx.length > 0 && cleanSourceMeaning) {
-    const mmSource: SupportedLang = detectedSource ?? 'vi';
+    const mmSource: SupportedLang =
+      sourceLang !== 'auto' ? sourceLang : detectedSource ?? 'vi';
     const mmResults = await Promise.all(
       missingAfterGtx.map(async (targetLang) => ({
         targetLang,

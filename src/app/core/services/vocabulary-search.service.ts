@@ -70,9 +70,9 @@ export class VocabularySearchService {
       return null;
     }
 
-    const cacheKey = clean.toLowerCase();
+    const cacheKey = clean;
     const cached = this.cache.get(cacheKey);
-    if (cached) {
+    if (cached && !this.isStaleUntranslated(cached)) {
       if (cached.audioUrl) {
         this.audioService.preloadExternalAudio(cached.audioUrl);
       }
@@ -83,7 +83,7 @@ export class VocabularySearchService {
     const lang = this.phonemeData.explanationLanguage();
     try {
       const res = await fetch(
-        `/api/dictionary?q=${encodeURIComponent(clean)}&lang=${encodeURIComponent(lang)}`
+        `/api/dictionary?q=${encodeURIComponent(clean)}&lang=${encodeURIComponent(lang)}&v=5`
       );
       const contentType = (res.headers.get('content-type') || '').toLowerCase();
       if (!res.ok || !contentType.includes('application/json')) {
@@ -107,6 +107,18 @@ export class VocabularySearchService {
 
   recordHistory(entry: DictionaryEntry): void {
     this.pushHistory(entry);
+  }
+
+  isStaleUntranslated(entry: DictionaryEntry): boolean {
+    const word = entry.germanWord?.trim().toLowerCase() ?? '';
+    if (!word) {
+      return true;
+    }
+    const vi = entry.meaningVi?.trim().toLowerCase() ?? '';
+    const en = entry.meaningEn?.trim().toLowerCase() ?? '';
+    const viMissingOrEcho = !vi || vi === word;
+    const enMissingOrEcho = !en || en === word;
+    return viMissingOrEcho && enMissingOrEcho;
   }
 
   clearHistory(): void {
@@ -195,10 +207,12 @@ export class VocabularySearchService {
   }
 
   private pushHistory(entry: DictionaryEntry): void {
-    const key = entry.germanWord.trim().toLowerCase();
+    const key = `${entry.germanWord.trim()}|${entry.article}`;
     const next = [
       entry,
-      ...this.recentHistory().filter((item) => item.germanWord.trim().toLowerCase() !== key)
+      ...this.recentHistory().filter(
+        (item) => `${item.germanWord.trim()}|${item.article}` !== key
+      )
     ].slice(0, MAX_HISTORY_ITEMS);
     this.recentHistory.set(next);
     if (typeof window !== 'undefined') {
@@ -218,7 +232,11 @@ export class VocabularySearchService {
       const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? (parsed as DictionaryEntry[]).slice(0, MAX_HISTORY_ITEMS) : [];
+      return Array.isArray(parsed)
+        ? (parsed as DictionaryEntry[])
+            .filter((item) => item && !this.isStaleUntranslated(item))
+            .slice(0, MAX_HISTORY_ITEMS)
+        : [];
     } catch {
       return [];
     }
