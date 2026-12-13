@@ -50,6 +50,27 @@ import { PronunciationCheckComponent } from './pronunciation-check.component';
           <div class="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
+              (click)="phonemeService.togglePhonemeLearned(phonemeService.selectedPhoneme().id)"
+              class="p-2 rounded-xl border transition-all"
+              [ngClass]="
+                phonemeService.isPhonemeLearned(phonemeService.selectedPhoneme().id)
+                  ? 'bg-emerald-50 dark:bg-emerald-600/20 border-emerald-400 dark:border-emerald-500/60 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              "
+              [title]="
+                phonemeService.isPhonemeLearned(phonemeService.selectedPhoneme().id)
+                  ? phonemeService.ui().guide.markedLearnedTitle
+                  : phonemeService.ui().guide.markLearnedTitle
+              "
+              [attr.aria-pressed]="phonemeService.isPhonemeLearned(phonemeService.selectedPhoneme().id)"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
               (click)="onSharePhoneme()"
               class="p-2 rounded-xl border transition-all"
               [ngClass]="

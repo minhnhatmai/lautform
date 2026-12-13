@@ -2,6 +2,7 @@ import { Component, HostListener, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HeaderComponent } from './shared/components/header.component';
 import { CommunityModalComponent } from './shared/components/community-modal.component';
+import { DictionaryModalComponent } from './shared/components/dictionary-modal.component';
 import { IpaSidebarComponent } from './features/ipa-sidebar/ipa-sidebar.component';
 import { AnatomyViewerComponent } from './features/anatomy-viewer/anatomy-viewer.component';
 import { PhonemeGuideComponent } from './features/phoneme-guide/phoneme-guide.component';
@@ -17,6 +18,7 @@ export type ResponsiveLayoutMode = 'mobile' | 'tablet' | 'desktop';
     CommonModule,
     HeaderComponent,
     CommunityModalComponent,
+    DictionaryModalComponent,
     IpaSidebarComponent,
     AnatomyViewerComponent,
     PhonemeGuideComponent
@@ -232,6 +234,9 @@ export type ResponsiveLayoutMode = 'mobile' | 'tablet' | 'desktop';
 
       <!-- Hộp thoại Cộng đồng, Ghi công bản quyền âm thanh & Đóng góp mã nguồn mở -->
       <app-community-modal />
+
+      <!-- Hộp thoại Tra cứu & Dịch từ vựng (DE <-> VI / EN) -->
+      <app-dictionary-modal />
     </div>
   `
 })

@@ -18,6 +18,7 @@ export type ExplanationLanguage = 'vi' | 'de' | 'en';
 export type MobileNavTab = 'visualizer' | 'ipa' | 'guide';
 
 const THEME_STORAGE_KEY = 'lautform_theme';
+const PROGRESS_STORAGE_KEY = 'lautform_learning_progress';
 
 export interface PhonemeSubGroupSection {
   key: PhonemeSubGroup;
@@ -199,8 +200,20 @@ export class PhonemeDataService {
   /** Trạng thái mở hộp thoại Cộng đồng & Bản quyền */
   readonly isCommunityModalOpen = signal<boolean>(false);
 
+  /** Trạng thái mở hộp thoại Tra cứu & Dịch từ vựng */
+  readonly isDictionaryModalOpen = signal<boolean>(false);
+
   /** Trạng thái mở thẻ Kiểm tra phát âm trong Phoneme Guide */
   readonly isPracticePanelOpen = signal<boolean>(false);
+
+  /** Danh sách ID các âm IPA đã học/đã luyện (lưu cục bộ trên localStorage) */
+  readonly learnedPhonemeIds = signal<string[]>([]);
+  private readonly learnedPhonemeSet = computed(() => new Set(this.learnedPhonemeIds()));
+  readonly learnedCount = computed(() => this.learnedPhonemeIds().length);
+  readonly totalPhonemeCount = computed(() => this.rawPhonemes().length);
+  readonly learnedPercent = computed(() =>
+    Math.round((this.learnedCount() / Math.max(1, this.totalPhonemeCount())) * 100)
+  );
 
   /** Tổng số âm theo từng nhóm (cố định cho badge trên filter tabs) */
   readonly totalCounts = computed(() => {
@@ -278,7 +291,25 @@ export class PhonemeDataService {
 
   constructor() {
     this.initThemeAndMobileDefaults();
+    this.initLearningProgress();
     this.initFromUrlQueryParams();
+
+    // Lưu tiến độ học (âm đang xem gần nhất + danh sách âm đã học) vào localStorage
+    effect(() => {
+      const lastPhonemeId = this.selectedPhonemeId();
+      const learnedIds = this.learnedPhonemeIds();
+      if (typeof window === 'undefined') {
+        return;
+      }
+      try {
+        window.localStorage.setItem(
+          PROGRESS_STORAGE_KEY,
+          JSON.stringify({ lastPhonemeId, learnedIds })
+        );
+      } catch {
+        // Ignore storage write errors in private/restricted contexts
+      }
+    });
 
     // Đồng bộ URL query parameters để người dùng/giáo viên có thể chia sẻ link trực tiếp tới từng âm IPA
     effect(() => {
@@ -340,6 +371,74 @@ export class PhonemeDataService {
     }
   }
 
+  private initLearningProgress(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    try {
+      const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) {
+        return;
+      }
+      const parsed = JSON.parse(raw) as {
+        lastPhonemeId?: unknown;
+        learnedIds?: unknown;
+      } | null;
+      if (!parsed || typeof parsed !== 'object') {
+        return;
+      }
+
+      const validIds = new Set(this.rawPhonemes().map((p) => p.id));
+      if (Array.isArray(parsed.learnedIds)) {
+        const cleaned: string[] = [];
+        const seen = new Set<string>();
+        for (const item of parsed.learnedIds) {
+          if (typeof item === 'string' && validIds.has(item) && !seen.has(item)) {
+            seen.add(item);
+            cleaned.push(item);
+          }
+        }
+        this.learnedPhonemeIds.set(cleaned);
+      }
+
+      if (typeof parsed.lastPhonemeId === 'string' && validIds.has(parsed.lastPhonemeId)) {
+        this.selectPhoneme(parsed.lastPhonemeId);
+      }
+    } catch {
+      // Ignore malformed local progress data
+    }
+  }
+
+  isPhonemeLearned(phonemeId: string): boolean {
+    return this.learnedPhonemeSet().has(phonemeId);
+  }
+
+  markPhonemeLearned(phonemeId: string): void {
+    if (
+      !phonemeId ||
+      this.learnedPhonemeSet().has(phonemeId) ||
+      !this.rawPhonemes().some((p) => p.id === phonemeId)
+    ) {
+      return;
+    }
+    this.learnedPhonemeIds.update((list) => [...list, phonemeId]);
+  }
+
+  togglePhonemeLearned(phonemeId: string): void {
+    if (!phonemeId || !this.rawPhonemes().some((p) => p.id === phonemeId)) {
+      return;
+    }
+    this.learnedPhonemeIds.update((list) =>
+      list.includes(phonemeId)
+        ? list.filter((id) => id !== phonemeId)
+        : [...list, phonemeId]
+    );
+  }
+
+  resetLearningProgress(): void {
+    this.learnedPhonemeIds.set([]);
+  }
+
   private applyTheme(isDark: boolean): void {
     this.isDarkMode.set(isDark);
     if (typeof document !== 'undefined') {
@@ -383,6 +482,21 @@ export class PhonemeDataService {
 
   toggleCommunityModal(open?: boolean): void {
     this.isCommunityModalOpen.update((v) => (open !== undefined ? open : !v));
+  }
+
+  toggleDictionaryModal(open?: boolean): void {
+    this.isDictionaryModalOpen.update((v) => (open !== undefined ? open : !v));
+  }
+
+  jumpToPhonemeFromDictionary(phoneme: GermanPhoneme, word?: ExampleWord): void {
+    this.selectPhoneme(phoneme);
+    if (word) {
+      this.selectExampleWord(word);
+    }
+    this.isDictionaryModalOpen.set(false);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      this.activeMobileTab.set('visualizer');
+    }
   }
 
   openPracticePanel(): void {

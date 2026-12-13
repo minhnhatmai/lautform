@@ -51,6 +51,10 @@ export interface UiTranslationDictionary {
     aspiratedBadge: string;
     currentComparison: string;
     emptyState: string;
+    progressLabel: string;
+    learnedBadgeTitle: string;
+    resetProgressTitle: string;
+    resetProgressConfirm: string;
   };
   viewer: {
     tabSagittal: string;
@@ -138,6 +142,8 @@ export interface UiTranslationDictionary {
     tabMistakes: string;
     spellingBadge: string;
     listenTitle: string;
+    markLearnedTitle: string;
+    markedLearnedTitle: string;
     compareHeader: string;
     compareActiveBtn: string;
     compareInactiveBtn: string;
@@ -233,6 +239,23 @@ export interface UiTranslationDictionary {
     notConfiguredNotice: string;
     unauthorizedError: string;
   };
+  dictionary: {
+    btnLabel: string;
+    modalTitle: string;
+    modalSubtitle: string;
+    placeholder: string;
+    searchBtn: string;
+    searchingText: string;
+    localMatchesTitle: string;
+    liveResultTitle: string;
+    recentTitle: string;
+    clearHistoryBtn: string;
+    listenBtn: string;
+    phonemesInWordLabel: string;
+    openInVisualizerBtn: string;
+    errorText: string;
+    emptyHint: string;
+  };
 }
 
 export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionary> = {
@@ -284,7 +307,11 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       examplePrefix: 'VD:',
       aspiratedBadge: 'Bật hơi',
       currentComparison: 'Đối chiếu hiện tại:',
-      emptyState: 'Không tìm thấy âm vị phù hợp.'
+      emptyState: 'Không tìm thấy âm vị phù hợp.',
+      progressLabel: 'Tiến độ',
+      learnedBadgeTitle: 'Đã học / đã luyện',
+      resetProgressTitle: 'Đặt lại tiến độ học',
+      resetProgressConfirm: 'Bạn có chắc muốn xóa toàn bộ tiến độ đã học không?'
     },
     viewer: {
       tabSagittal: 'Mặt bên',
@@ -395,6 +422,8 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       tabMistakes: 'Lỗi & Mẹo',
       spellingBadge: 'Chữ viết:',
       listenTitle: 'Phát âm vị chuẩn IPA',
+      markLearnedTitle: 'Đánh dấu đã học',
+      markedLearnedTitle: 'Đã học (nhấn để bỏ đánh dấu)',
       compareHeader: '⇄ Đối chiếu khẩu hình với âm',
       compareActiveBtn: 'Đang bật nét đứt',
       compareInactiveBtn: 'Bật nét đứt',
@@ -505,6 +534,23 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       emptyPending: 'Chưa có từ mới nào đang chờ duyệt.',
       notConfiguredNotice: 'Backend D1/ADMIN_TOKEN chưa được gắn trên Cloudflare Pages. Từ thêm mới hiện lưu cục bộ.',
       unauthorizedError: 'ADMIN_TOKEN không đúng.'
+    },
+    dictionary: {
+      btnLabel: 'Từ điển',
+      modalTitle: 'Tra cứu & Dịch từ vựng',
+      modalSubtitle: 'Nhập tiếng Đức, Việt hoặc Anh để xem IPA, nghe chuẩn & luyện khẩu hình',
+      placeholder: 'Nhập từ (vd: Frühling, con bướm, spring)...',
+      searchBtn: 'Tra cứu',
+      searchingText: 'Đang tra cứu & dịch...',
+      localMatchesTitle: 'Có sẵn trong Lautform',
+      liveResultTitle: 'Kết quả dịch & phiên âm',
+      recentTitle: 'Tra gần đây',
+      clearHistoryBtn: 'Xóa',
+      listenBtn: 'Nghe',
+      phonemesInWordLabel: 'Các âm IPA trong từ (bấm để xem khẩu hình):',
+      openInVisualizerBtn: 'Xem khẩu hình',
+      errorText: 'Không thể tra cứu lúc này. Hãy thử lại hoặc kiểm tra kết nối.',
+      emptyHint: 'Gõ bất kỳ từ tiếng Đức, tiếng Việt hoặc tiếng Anh rồi nhấn Enter.'
     }
   },
 
@@ -556,7 +602,11 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       examplePrefix: 'Bsp.:',
       aspiratedBadge: 'Behaucht',
       currentComparison: 'Aktueller Vergleich:',
-      emptyState: 'Kein passender Laut gefunden.'
+      emptyState: 'Kein passender Laut gefunden.',
+      progressLabel: 'Fortschritt',
+      learnedBadgeTitle: 'Gelernt / geübt',
+      resetProgressTitle: 'Lernfortschritt zurücksetzen',
+      resetProgressConfirm: 'Möchtest du den gesamten Lernfortschritt wirklich zurücksetzen?'
     },
     viewer: {
       tabSagittal: 'Sagittalschnitt',
@@ -665,6 +715,8 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       tabMistakes: 'Tipps',
       spellingBadge: 'Schreibung:',
       listenTitle: 'Isolierten IPA-Laut anhören',
+      markLearnedTitle: 'Als gelernt markieren',
+      markedLearnedTitle: 'Gelernt (klicken zum Aufheben)',
       compareHeader: '⇄ Artikulationsvergleich mit',
       compareActiveBtn: 'Kontur aktiv',
       compareInactiveBtn: 'Kontur zeigen',
@@ -775,6 +827,23 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       emptyPending: 'Keine ausstehenden Einreichungen.',
       notConfiguredNotice: 'Cloudflare D1 oder ADMIN_TOKEN ist noch nicht gebunden — Wörter werden lokal gespeichert.',
       unauthorizedError: 'Ungültiges ADMIN_TOKEN.'
+    },
+    dictionary: {
+      btnLabel: 'Wörterbuch',
+      modalTitle: 'Wörterbuch & Übersetzer',
+      modalSubtitle: 'Deutsch, Vietnamesisch oder Englisch eingeben für IPA, Audio & Laute',
+      placeholder: 'Wort eingeben (z. B. Frühling, butterfly)...',
+      searchBtn: 'Suchen',
+      searchingText: 'Wird übersetzt...',
+      localMatchesTitle: 'In Lautform vorhanden',
+      liveResultTitle: 'Übersetzung & Lautschrift',
+      recentTitle: 'Zuletzt gesucht',
+      clearHistoryBtn: 'Leeren',
+      listenBtn: 'Hören',
+      phonemesInWordLabel: 'IPA-Laute im Wort (zum Üben antippen):',
+      openInVisualizerBtn: 'Ansehen',
+      errorText: 'Übersetzung gerade nicht verfügbar. Bitte erneut versuchen.',
+      emptyHint: 'Gib ein deutsches, englisches oder vietnamesisches Wort ein und drücke Enter.'
     }
   },
 
@@ -826,7 +895,11 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       examplePrefix: 'Ex:',
       aspiratedBadge: 'Aspirated',
       currentComparison: 'Active comparison:',
-      emptyState: 'No matching phoneme found.'
+      emptyState: 'No matching phoneme found.',
+      progressLabel: 'Progress',
+      learnedBadgeTitle: 'Learned / practiced',
+      resetProgressTitle: 'Reset learning progress',
+      resetProgressConfirm: 'Are you sure you want to clear your learning progress?'
     },
     viewer: {
       tabSagittal: 'Sagittal View',
@@ -938,6 +1011,8 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       tabMistakes: 'Tips',
       spellingBadge: 'Spelling:',
       listenTitle: 'Play isolated IPA phoneme',
+      markLearnedTitle: 'Mark as learned',
+      markedLearnedTitle: 'Learned (click to unmark)',
       compareHeader: '⇄ Articulation Comparison with',
       compareActiveBtn: 'Ghost Outline On',
       compareInactiveBtn: 'Show Ghost Outline',
@@ -1048,6 +1123,23 @@ export const UI_TRANSLATIONS: Record<ExplanationLanguage, UiTranslationDictionar
       emptyPending: 'No pending community words in queue.',
       notConfiguredNotice: 'Cloudflare D1 / ADMIN_TOKEN is not bound yet — custom words are saved locally.',
       unauthorizedError: 'Invalid ADMIN_TOKEN.'
+    },
+    dictionary: {
+      btnLabel: 'Dictionary',
+      modalTitle: 'Vocabulary Search & Translate',
+      modalSubtitle: 'Type German, Vietnamese, or English for IPA, audio & vocal tract sounds',
+      placeholder: 'Type a word (e.g. Frühling, butterfly, mùa xuân)...',
+      searchBtn: 'Translate',
+      searchingText: 'Translating...',
+      localMatchesTitle: 'In Lautform',
+      liveResultTitle: 'Translation & Pronunciation',
+      recentTitle: 'Recent',
+      clearHistoryBtn: 'Clear',
+      listenBtn: 'Listen',
+      phonemesInWordLabel: 'IPA sounds in this word (tap to practice):',
+      openInVisualizerBtn: 'Practice',
+      errorText: 'Lookup unavailable right now. Please try again.',
+      emptyHint: 'Type any German, Vietnamese, or English word and press Enter.'
     }
   }
 };

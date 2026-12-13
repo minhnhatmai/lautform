@@ -43,6 +43,24 @@ import { AudioSyncService } from '../../core/services/audio-sync.service';
 
       <!-- Right: Share, Community, Compact Language Toggle (VI / DE / EN) & Theme Toggle -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Open Vocabulary Dictionary & Translate Modal -->
+        <button
+          type="button"
+          (click)="phonemeService.toggleDictionaryModal(true)"
+          class="inline-flex items-center gap-1.5 px-2 lg:px-2.5 py-2 lg:py-1.5 rounded-xl text-xs font-medium border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-rose-500/50 transition-colors"
+          [title]="phonemeService.ui().dictionary.modalTitle + ' (Ctrl+K)'"
+          [attr.aria-label]="phonemeService.ui().dictionary.btnLabel"
+        >
+          <svg class="w-4 h-4 text-rose-500 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
+          </svg>
+          <span class="hidden lg:inline">{{ phonemeService.ui().dictionary.btnLabel }}</span>
+        </button>
+
         <!-- Share Deep Link Button (Icon-only for clean header) -->
         <button
           type="button"

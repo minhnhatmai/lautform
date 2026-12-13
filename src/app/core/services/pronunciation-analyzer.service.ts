@@ -550,6 +550,7 @@ export class PronunciationAnalyzerService {
         this.phonemeData.explanationLanguage()
       );
       this.lastFeedback.set(feedback);
+      this.phonemeData.markPhonemeLearned(phoneme.id);
     } catch {
       this.micError.set(this.phonemeData.ui().practice.micErrorText);
     } finally {

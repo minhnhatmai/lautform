@@ -31,6 +31,41 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
           </span>
         </div>
 
+        <!-- Compact Learning Progress Bar -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-2 text-[10.5px]">
+            <div class="flex items-center gap-1.5 dark:text-slate-400 text-slate-600">
+              <span>{{ phonemeService.ui().sidebar.progressLabel }}</span>
+              <span class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                {{ phonemeService.learnedCount() }}/{{ phonemeService.totalPhonemeCount() }}
+              </span>
+            </div>
+            @if (phonemeService.learnedCount() > 0) {
+              <button
+                type="button"
+                (click)="onResetProgress()"
+                [title]="phonemeService.ui().sidebar.resetProgressTitle"
+                [attr.aria-label]="phonemeService.ui().sidebar.resetProgressTitle"
+                class="p-0.5 rounded text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition-colors"
+              >
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
+                </svg>
+              </button>
+            }
+          </div>
+          <div class="h-1 w-full rounded-full dark:bg-slate-800 bg-slate-100 overflow-hidden">
+            <div
+              class="h-full rounded-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-300"
+              [style.width.%]="phonemeService.learnedPercent()"
+            ></div>
+          </div>
+        </div>
+
         <!-- Search input -->
         <div class="relative">
           <svg
@@ -174,8 +209,22 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
                         ></span>
                       </div>
 
-                      <div class="mt-1 text-[10px] dark:text-slate-400 text-slate-500 truncate">
-                        {{ phoneme.exampleWords[0].word }}
+                      <div class="mt-1 flex items-center justify-between gap-1">
+                        <span class="text-[10px] dark:text-slate-400 text-slate-500 truncate">
+                          {{ phoneme.exampleWords[0].word }}
+                        </span>
+                        @if (phonemeService.isPhonemeLearned(phoneme.id)) {
+                          <svg
+                            class="w-3 h-3 text-emerald-500 dark:text-emerald-400 shrink-0"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            [attr.title]="phonemeService.ui().sidebar.learnedBadgeTitle"
+                          >
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        }
                       </div>
                     </button>
                   }
@@ -219,8 +268,22 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
                     ></span>
                   </div>
 
-                  <div class="mt-1 text-[10px] dark:text-slate-400 text-slate-500 truncate">
-                    {{ phoneme.exampleWords[0].word }}
+                  <div class="mt-1 flex items-center justify-between gap-1">
+                    <span class="text-[10px] dark:text-slate-400 text-slate-500 truncate">
+                      {{ phoneme.exampleWords[0].word }}
+                    </span>
+                    @if (phonemeService.isPhonemeLearned(phoneme.id)) {
+                      <svg
+                        class="w-3 h-3 text-emerald-500 dark:text-emerald-400 shrink-0"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        [attr.title]="phonemeService.ui().sidebar.learnedBadgeTitle"
+                      >
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    }
                   </div>
                 </button>
               }
@@ -279,8 +342,22 @@ import { GermanPhoneme } from '../../core/models/phoneme.model';
                         </div>
                       </div>
 
-                      <div class="mt-1 text-[10px] dark:text-slate-400 text-slate-500 truncate">
-                        {{ phoneme.exampleWords[0].word }}
+                      <div class="mt-1 flex items-center justify-between gap-1">
+                        <span class="text-[10px] dark:text-slate-400 text-slate-500 truncate">
+                          {{ phoneme.exampleWords[0].word }}
+                        </span>
+                        @if (phonemeService.isPhonemeLearned(phoneme.id)) {
+                          <svg
+                            class="w-3 h-3 text-emerald-500 dark:text-emerald-400 shrink-0"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            [attr.title]="phonemeService.ui().sidebar.learnedBadgeTitle"
+                          >
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        }
                       </div>
                     </button>
                   }
@@ -325,6 +402,15 @@ export class IpaSidebarComponent {
     this.phonemeService.selectPhoneme(phoneme);
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       this.phonemeService.setMobileTab('visualizer');
+    }
+  }
+
+  onResetProgress(): void {
+    if (
+      typeof window === 'undefined' ||
+      window.confirm(this.phonemeService.ui().sidebar.resetProgressConfirm)
+    ) {
+      this.phonemeService.resetLearningProgress();
     }
   }
 }

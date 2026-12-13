@@ -207,11 +207,170 @@ export class AudioSyncService {
     }
   }
 
+  /** Tải trước và giải mã file âm thanh từ URL bất kỳ (dùng cho tra cứu từ điển) */
+  preloadExternalAudio(url: string): void {
+    if (url) {
+      void this.preloadAudio(url);
+    }
+  }
+
+  /** Phát âm thanh của một từ đơn lẻ trong Từ điển mà không chạy thanh trượt giải phẫu */
+  playStandaloneWord(wordText: string, audioUrl: string, slow = false): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    this.unlockAudioOnUserGesture();
+    this.stopActiveAudio();
+    this.cancelRaf();
+    this.isPlaying.set(false);
+    const sessionId = ++this.playSessionId;
+    const rate = slow ? 0.5 : 1.0;
+    const cleanWord = wordText.trim();
+
+    if (!audioUrl || this.failedUrls.has(audioUrl)) {
+      this.speakStandaloneGerman(cleanWord, slow);
+      return;
+    }
+
+    const canUseWebAudio = !this.isIosDevice || this.supportsAudioSession;
+    if (!slow && canUseWebAudio) {
+      const buffered = this.decodedBufferCache.get(audioUrl);
+      if (buffered && this.playStandaloneBuffer(buffered, 1.0, sessionId)) {
+        return;
+      }
+      const rawBytes = this.rawBytesCache.get(audioUrl);
+      if (rawBytes) {
+        void this.decodeIntoCache(audioUrl, rawBytes).then((decoded) => {
+          if (sessionId !== this.playSessionId) {
+            return;
+          }
+          if (decoded && this.playStandaloneBuffer(decoded, 1.0, sessionId)) {
+            return;
+          }
+          this.playStandaloneElement(audioUrl, 1.0, cleanWord, slow, sessionId);
+        });
+        return;
+      }
+    }
+
+    if (this.isIosDevice && !this.rawBytesCache.has(audioUrl)) {
+      void this.preloadAudio(audioUrl);
+    }
+    this.playStandaloneElement(audioUrl, rate, cleanWord, slow, sessionId);
+  }
+
+  private playStandaloneBuffer(buffer: AudioBuffer, rate: number, sessionId: number): boolean {
+    const ctx = this.getAudioContext();
+    if (!ctx) {
+      return false;
+    }
+    try {
+      if (ctx.state !== 'running') {
+        void ctx
+          .resume()
+          .then(() => {
+            if (sessionId === this.playSessionId) {
+              this.startBufferNode(ctx, buffer, rate);
+            }
+          })
+          .catch(() => {});
+        return true;
+      }
+      return this.startBufferNode(ctx, buffer, rate);
+    } catch {
+      return false;
+    }
+  }
+
+  private playStandaloneElement(
+    audioUrl: string,
+    rate: number,
+    wordText: string,
+    slow: boolean,
+    sessionId: number
+  ): void {
+    try {
+      const audio = this.getSharedAudioElement() as HTMLAudioElement & {
+        webkitPreservesPitch?: boolean;
+      };
+      audio.pause();
+      const playableUrl = this.isIosDevice ? audioUrl : (this.getOrCreateBlobUrl(audioUrl) ?? audioUrl);
+      if (audio.dataset['srcKey'] !== playableUrl || audio.readyState === 0) {
+        audio.dataset['srcKey'] = playableUrl;
+        audio.src = playableUrl;
+      }
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // Ignore InvalidStateError when metadata isn't loaded yet on iOS
+      }
+      audio.playbackRate = rate;
+      audio.preservesPitch = true;
+      audio.webkitPreservesPitch = true;
+
+      audio.play().catch(() => {
+        if (sessionId !== this.playSessionId) {
+          return;
+        }
+        const buffered = this.decodedBufferCache.get(audioUrl);
+        if (buffered && this.playStandaloneBuffer(buffered, rate, sessionId)) {
+          return;
+        }
+        this.speakStandaloneGerman(wordText, slow);
+      });
+    } catch {
+      this.speakStandaloneGerman(wordText, slow);
+    }
+  }
+
+  private speakStandaloneGerman(wordText: string, slow: boolean): void {
+    if (!wordText || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      return;
+    }
+    try {
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+      if (
+        window.speechSynthesis.speaking ||
+        (!this.isIosDevice && window.speechSynthesis.pending)
+      ) {
+        window.speechSynthesis.cancel();
+      }
+      if (!this.preferredGermanVoice) {
+        this.selectBestGermanVoice();
+      }
+      const utter = new SpeechSynthesisUtterance(wordText);
+      if (this.preferredGermanVoice) {
+        utter.voice = this.preferredGermanVoice;
+      }
+      utter.lang = this.preferredGermanVoice?.lang || 'de-DE';
+      utter.volume = 1.0;
+      utter.rate = slow ? 0.55 : 0.9;
+      utter.pitch = 1.0;
+      this.activeUtterance = utter;
+      utter.onend = () => {
+        if (this.activeUtterance === utter) {
+          this.activeUtterance = null;
+        }
+      };
+      utter.onerror = () => {
+        if (this.activeUtterance === utter) {
+          this.activeUtterance = null;
+        }
+      };
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Non-fatal fallback
+    }
+  }
+
   /** Phát âm vị hiện tại hoặc từ ví dụ */
   play(word?: ExampleWord, options?: { isolatedAudio?: boolean }): void {
     this.unlockAudioOnUserGesture();
 
     const phoneme = this.phonemeData.selectedPhoneme();
+    this.phonemeData.markPhonemeLearned(phoneme.id);
     const activeWord = word ?? this.phonemeData.selectedExampleWord();
     const isolated = Boolean(options?.isolatedAudio);
 
